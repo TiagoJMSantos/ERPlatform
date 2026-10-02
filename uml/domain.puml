@@ -13,15 +13,15 @@ skinparam classAttributeIconSize 0
 abstract class Product {
     -_id: int <<final>>
     -_name: String <<final>>
-    -_basePrice: double <<final>>
+    -_basePrice: int <<final>>
     -_baseDeliveryTime: int <<final>>
     -_category: Category <<final>>
     
-    #Product(id: int, name: String, basePrice: double, baseDeliveryTime: int,
+    #Product(id: int, name: String, basePrice: int, baseDeliveryTime: int,
     category: Category)
     +getId(): int
     +getName(): String
-    +getBasePrice(): double
+    +getBasePrice(): int
     +getBaseDeliveryTime(): int
     +getCategory(): Category
     {abstract} +calculateRecommendedPrice(totalUnits: int): double
@@ -29,7 +29,7 @@ abstract class Product {
 }
 
 class NationalProduct {
-    +NationalProduct(id: int, name: String, basePrice: double, baseDeliveryTime: int,
+    +NationalProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int,
     category: Category)
     +calculateRecommendedPrice(totalUnits: int): double
     +getProvenance(): String
@@ -42,7 +42,7 @@ class ImportedProduct {
     -_country: String <<final>>
     -_tariff: double <<final>>
 
-    +ImportedProduct(id: int, name: String, basePrice: double, baseDeliveryTime: int,
+    +ImportedProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int,
     category: Category, country: String, tariff: double)
     +calculateRecommendedPrice(totalUnits: int): double
     +getProvenance(): String
@@ -63,4 +63,80 @@ enum Category {
 'Only the Product has knowledge of its category, the other way is not true
 Product "0..*" --> "1" Category
 
+
+' ********************************************************
+' Company Domain Model
+' ********************************************************
+
+class Company {
+    -_id: int <<final>>
+    -_name: String <<final>>
+    -_inventory: Map<Product, InventoryItemDetails>
+    -_purchases: Map<Client, List<Purchase>>
+
+    +Company(id: int, name: String)
+    +registerProduct(product: Product, amount: int,
+    basePriceMultiplicator: double)
+    +changeProductDetails(product: Product, stockDelta: int,
+    newBasePriceMultiplicator: double): boolean
+    +calculateFinalPrice(product: Product, totalAmount: int): double
+    +getId(): int
+    +getName(): String
+    +getInventory(): Map<Product, InventoryItemDetails>
+    +getPurchases(): Map<Client, List<Purchase>>
+
+}
+
+class InventoryItemDetails {
+    -_amount: int
+    -_basePriceMultiplicator: double
+
+    +getAmount(): int
+    +getBasePriceMultiplicator(): double
+    +setAmount(amount: int)
+    +setBasePriceMultiplicator(basePriceMultiplicator: double)
+    +InventoryItemDetails(amount: int, basePriceMultiplicator: double)
+}
+
+'Only the Company has knowledge of its inventory, the other way is not true
+Company "1" --> "0..*" InventoryItemDetails
+
+class Purchase {
+    -_id: int <<final>>
+    -_client: Client <<final>>
+    -_date: int <<final>>
+    -_items: List<PurchaseItem> <<final>>
+
+    +Purchase(id: int, client: Client, date: int, items: List<PurchaseItem>)
+    +getId(): int
+    +getClient(): Client
+    +getDate(): int
+    +getItems(): List<PurchaseItem>
+}
+
+class PurchaseItem {
+    -_product: Product <<final>>
+    -_amount: int <<final>>
+    -_unitPrice: double <<final>>
+
+    +PurchaseItem(product: Product, amount: int, unitPrice: double)
+    +getProduct(): Product
+    +getAmount(): int
+    +getUnitPrice(): double
+}
+
+'One PurchaseItem has, exactly, one product
+PurchaseItem "0..*" --> "1" Product
+
+'Only the Purchase has knowledge of its items, the other way is not true
+Purchase "1" *--> "1..*" PurchaseItem
+
+
+
+'Only the Company has knowledge of its purchases, the other way is not true
+Company "1" --> "0..*" Purchase
+
+
+'One Company may have various products and one Product can exist in various companies
+Company "0..*" o--> "0..*" Product
 @enduml
