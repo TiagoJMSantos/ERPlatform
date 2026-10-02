@@ -1,0 +1,66 @@
+@startuml domain
+' --- Diagram Visual Configurations ---
+skinparam classAttributeIconSize 0
+' ========================================================
+' Domain Model - ERP (Express Retail Platform)
+' ========================================================
+
+
+' ********************************************************
+' Product Domain Model
+' ********************************************************
+
+abstract class Product {
+    -_id: int <<final>>
+    -_name: String <<final>>
+    -_basePrice: double <<final>>
+    -_baseDeliveryTime: int <<final>>
+    -_category: Category <<final>>
+    
+    #Product(id: int, name: String, basePrice: double, baseDeliveryTime: int,
+    category: Category)
+    +getId(): int
+    +getName(): String
+    +getBasePrice(): double
+    +getBaseDeliveryTime(): int
+    +getCategory(): Category
+    {abstract} +calculateRecommendedPrice(totalUnits: int): double
+    {abstract} +getProvenance(): String
+}
+
+class NationalProduct {
+    +NationalProduct(id: int, name: String, basePrice: double, baseDeliveryTime: int,
+    category: Category)
+    +calculateRecommendedPrice(totalUnits: int): double
+    +getProvenance(): String
+}
+
+'One NationalProduct is a Product
+Product <|-- NationalProduct
+
+class ImportedProduct {
+    -_country: String <<final>>
+    -_tariff: double <<final>>
+
+    +ImportedProduct(id: int, name: String, basePrice: double, baseDeliveryTime: int,
+    category: Category, country: String, tariff: double)
+    +calculateRecommendedPrice(totalUnits: int): double
+    +getProvenance(): String
+    +getCountry(): String
+    +getTariff(): double
+
+}
+
+'One ImportedProduct is a Product
+Product <|-- ImportedProduct
+
+enum Category {
+    FOOD
+    ELECTRONICS
+    CLOTHING
+}
+
+'Only the Product has knowledge of its category, the other way is not true
+Product "0..*" --> "1" Category
+
+@enduml
