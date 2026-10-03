@@ -73,10 +73,10 @@ class Company {
 
     +Company(id: int, name: String)
     +registerProduct(product: Product, amount: int,
-    basePriceMultiplicator: double)
+    basePriceMultiplicator: double): boolean
     +changeProductDetails(product: Product, stockDelta: int,
     newBasePriceMultiplicator: double): boolean
-    +calculateFinalPrice(product: Product, totalAmount: int): double
+    +calculateFinalPrice(product: Product): double
     +getId(): int
     +getName(): String
     +getInventory(): Map<Product, InventoryItemDetails>
@@ -87,15 +87,15 @@ class InventoryItemDetails {
     -_amount: int
     -_basePriceMultiplicator: double
 
+    +InventoryItemDetails(amount: int, basePriceMultiplicator: double)
     +getAmount(): int
     +getBasePriceMultiplicator(): double
-    +setAmount(amount: int)
-    +setBasePriceMultiplicator(basePriceMultiplicator: double)
-    +InventoryItemDetails(amount: int, basePriceMultiplicator: double)
+    +setAmount(amount: int): boolean
+    +setBasePriceMultiplicator(basePriceMultiplicator: double): boolean
 }
 
 'Only the Company has knowledge of its inventory, the other way is not true
-Company "1" --> "0..*" InventoryItemDetails
+Company "1" *--> "0..*" InventoryItemDetails
 
 class Purchase {
     -_id: int <<final>>
@@ -127,7 +127,8 @@ PurchaseItem "0..*" --> "1" Product
 'Only the Purchase has knowledge of its items, the other way is not true
 Purchase "1" *--> "1..*" PurchaseItem
 
-
+'The Purchase knows the buyer (Client)
+Purchase "0..*" --> "1" Client 
 
 'Only the Company has knowledge of its purchases, the other way is not true
 Company "1" --> "0..*" Purchase
@@ -150,12 +151,30 @@ class Client {
     +getEmail(): String
     +getName(): String
     +getMoneySpent(): double
-    +setMoneySpent(toAdd: double): boolean
+    +addMoneySpent(toAdd: double): boolean
     +addToBasket(company: Company, product: Product, amount: int): boolean
     +getBasket(company: Company): Basket
 }
 
-' a Client knows the companies where made purchases and one Company knows its clients
+' A Client knows the companies where made purchases and one Company knows its clients
 Client "0..*" -- "0..*" Company
+
+' ********************************************************
+' Basket Domain Model
+' ********************************************************
+
+class Basket {
+    -_products: Map<Product, int>
+
+    +Basket()
+    +getProductAmount(product: Product): int
+    +addProduct(product: Product, amount: int): boolean
+}
+
+' A Client can have multiple baskets, but one Basket is owned by only one Client
+Client "1" *--> "0..*" Basket
+
+' A Basket can have multiple products, and one Product can exist in multiple baskets
+Basket "0..*" --> "0..*" Product
 
 @enduml
