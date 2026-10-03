@@ -24,14 +24,14 @@ abstract class Product {
     +getBasePrice(): int
     +getBaseDeliveryTime(): int
     +getCategory(): Category
-    {abstract} +calculateRecommendedPrice(totalUnits: int): double
+    {abstract} +calculateRecommendedPrice(): double
     {abstract} +getProvenance(): String
 }
 
 class NationalProduct {
     +NationalProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int,
     category: Category)
-    +calculateRecommendedPrice(totalUnits: int): double
+    +calculateRecommendedPrice(): double
     +getProvenance(): String
 }
 
@@ -44,7 +44,7 @@ class ImportedProduct {
 
     +ImportedProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int,
     category: Category, country: String, tariff: double)
-    +calculateRecommendedPrice(totalUnits: int): double
+    +calculateRecommendedPrice(): double
     +getProvenance(): String
     +getCountry(): String
     +getTariff(): double
@@ -59,9 +59,6 @@ enum Category {
     ELECTRONICS
     CLOTHING
 }
-
-'Only the Product has knowledge of its category, the other way is not true
-Product "0..*" --> "1" Category
 
 
 ' ********************************************************
@@ -84,7 +81,6 @@ class Company {
     +getName(): String
     +getInventory(): Map<Product, InventoryItemDetails>
     +getPurchases(): Map<Client, List<Purchase>>
-
 }
 
 class InventoryItemDetails {
@@ -139,4 +135,27 @@ Company "1" --> "0..*" Purchase
 
 'One Company may have various products and one Product can exist in various companies
 Company "0..*" o--> "0..*" Product
+
+' ********************************************************
+' Client Domain Model
+' ********************************************************
+
+class Client {
+    -_email: String <<final>>
+    -_name: String <<final>>
+    -_moneySpent: double
+    -_baskets: Map<Company, Basket>
+
+    +Client(email: String, name: String)
+    +getEmail(): String
+    +getName(): String
+    +getMoneySpent(): double
+    +setMoneySpent(toAdd: double): boolean
+    +addToBasket(company: Company, product: Product, amount: int): boolean
+    +getBasket(company: Company): Basket
+}
+
+' a Client knows the companies where made purchases and one Company knows its clients
+Client "0..*" -- "0..*" Company
+
 @enduml
