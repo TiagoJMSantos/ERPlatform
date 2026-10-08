@@ -13,7 +13,7 @@ skinparam classAttributeIconSize 0
 abstract class Product {
     -_id: int <<final>>
     -_name: String <<final>>
-    -_basePrice: double <<final>>
+    -_basePrice: int <<final>>
     -_baseDeliveryTime: int <<final>>
     -_category: Category <<final>>
     
@@ -48,7 +48,6 @@ class ImportedProduct {
     +getProvenance(): String
     +getCountry(): String
     +getTariff(): double
-
 }
 
 'One ImportedProduct is a Product
@@ -95,15 +94,24 @@ class InventoryItemDetails {
 'Only the Company has knowledge of its inventory, the other way is not true
 Company "1" *--> "0..*" InventoryItemDetails
 
+InventoryItemDetails "0..*" --> "1" Product
+
+' ********************************************************
+' Purchase Domain Model
+' ********************************************************
+
+
 class Purchase {
     -_id: int <<final>>
     -_date: int <<final>>
 
-    +Purchase(id: int, client: Client, date: int, items: List<PurchaseItem>)
+    +Purchase(id: int, client: Client, date: int, items: List<PurchaseItem>, orders: List<Order>)
     +getId(): int
     +getClient(): Client
     +getDate(): int
     +getItems(): List<PurchaseItem>
+    +getOrders(): List<Order>
+    +calculateTotalPrice(): double
 }
 
 class PurchaseItem {
@@ -114,6 +122,7 @@ class PurchaseItem {
     +getProduct(): Product
     +getAmount(): int
     +getUnitPrice(): double
+    +calculateTotalPrice(): double
 }
 
 'One PurchaseItem has, exactly, one product
@@ -128,12 +137,8 @@ Purchase "0..*" --> "1" Client
 'Only the Company has knowledge of its purchases, the other way is not true
 Company "1" --> "0..*" Purchase
 
-
 'One Company may have various products and one Product can exist in various companies
-Company "0..*" o--> "0..*" Product
-
-'Only the Product has knowledge of how many instances is in, the other way is not true'
-Product "1" --> "0..*" InventoryItemDetails
+Company "0..*" -- "0..*" Product
 
 ' ********************************************************
 ' Client Domain Model
@@ -143,34 +148,221 @@ class Client {
     -_email: String <<final>>
     -_name: String <<final>>
     -_moneySpent: double
+    -_notifications: List<Notification>
+    -_notificationMechanism: NotificationMechanism
 
     +Client(email: String, name: String)
     +getEmail(): String
     +getName(): String
     +getMoneySpent(): double
+    +getBasket(company: Company): Basket
+    +getNotifications(): List<Notification>
     +addMoneySpent(toAdd: double): boolean
     +addToBasket(company: Company, product: Product, amount: int): boolean
-    +getBasket(company: Company): Basket
+    +addNotification(notification: Notification): void
+    +setNotificationMechanism(mechanism: NotificationMechanism): void
+    +clearNotifications(): void
 }
 
 ' A Client knows the companies where made purchases and one Company knows its clients
 Client "0..*" -- "0..*" Company
+
+' A Client stores its notifications '
+Client "1" *--> "0..*" Notification
+
+' A Client uses exactly one notification mechanism '
+Client "0..*" --> "1" NotificationMechanism
+
+' ********************************************************
+' Basket&Order Services Domain Model
+' ********************************************************
+
+'# Buy Strategy Domain'
+
+abstract class BuyStrategy {
+    -_name: String <<final>>
+    #BuyStrategy(name: String)
+    {abstract} +splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+    +getName(): String
+}
+
+class SingleBuyStrategy {
+    +SingleBuyStrategy()
+    +splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+}
+
+class BuyByDateStrategy {
+    +BuyByDateStrategy()
+    +splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+}
+
+BuyStrategy <|-- SingleBuyStrategy
+BuyStrategy <|-- BuyByDateStrategy
+
+'# Transport Modality Domain'
+
+abstract class TransportModality {
+    -_tariff: int <<final>>
+    -_deliveryTime: int <<final>>
+    -_name: String <<final>>
+
+    #TransportModality(tariff: int, deliveryTime: int, name: String)
+    +getName(): String
+    +getTariff(): int
+    +getDeliveryTime(): int
+}
+
+class NormalTransport {
+    +NormalTransport(tariff: int, deliveryTime: int)
+}
+
+class ExpressTransport {
+    +ExpressTransport(tariff: int, deliveryTime: int)
+}
+
+TransportModality <|-- ExpressTransport
+TransportModality <|-- NormalTransport
+
+'# Service Item Domain'
+class ServiceItem {
+    -_amount: int <<final>>
+
+    +ServiceItem(service: AdditionalService, amount: int)
+    +getService(): AdditionalService
+    +getAmount(): int
+    +calculateTotalCost(): double
+    +calculateTotalAddedTime(): int
+}
+
+abstract class AdditionalService {
+    -_cost: double <<final>>
+    -_addedDeliveryTime: int <<final>>
+    -_id: String <<final>>
+
+    #AdditionalService(id: String, cost: double, addedDeliveryTime: int)
+    +getId(): String
+    +getServiceCost(): double
+    +getAddedDeliveryTime(): int
+}
+
+class GiftCardService {
+    +GiftCardService()
+}
+
+class GiftPackingService {
+    +GiftPackingService()
+}
+
+' A ServiceItem refers to exactly one AdditionalService
+ServiceItem "0..*" --> "1" AdditionalService
+
+AdditionalService <|-- GiftCardService
+AdditionalService <|-- GiftPackingService
 
 ' ********************************************************
 ' Basket Domain Model
 ' ********************************************************
 
 class Basket {
-
     +Basket()
     +getProductAmount(product: Product): int
     +addProduct(product: Product, amount: int): boolean
-}
+    +removeProduct(product: Product, amount: int): boolean
+    +setTransportModality(modality: TransportModality)
+    +addService(service: AdditionalService, amount: int)
+    +setStrategy(strategy: BuyStrategy)
+    -createPurchase(): Purchase
+    -createOrders(): List<Order>
+    +purchaseBasket(): Purchase 
+} 
+
+'Note: PurchaseBasket calls createOrders and createPurchase so that the function doesnt get big '
+
 
 ' A Client can have multiple baskets, but one Basket is owned by only one Client
 Client "1" *--> "0..*" Basket
 
 ' A Basket can have multiple products, and one Product can exist in multiple baskets
 Basket "0..*" --> "0..*" Product
+
+' A Basket uses exactly one BuyStrategy '
+Basket --> "1" BuyStrategy
+
+' A Basket belongs to exactly one Company '
+Basket "0..*" --> "1" Company
+
+' A Basket may have one TransportModality '
+Basket "0..*" --> "0..1" TransportModality
+
+' A Basket owns its selected services '
+Basket "1" *--> "0..*" ServiceItem
+
+
+' ********************************************************
+' Order Domain Model
+' ********************************************************
+
+class Order {
+    -_purchaseDate: int <<final>>
+
+    +Order(purchaseDate: int, items: List<PurchaseItem>, modality: TransportModality, services: List<ServiceItem>)
+    +getPurchaseDate(): int
+    +getDeliveryTime(): int
+    +getDeliveryDate(): int
+    +calculateProcessingCost(): int
+    +calculateTotalCost(): double
+    +hasOrderArrived(): boolean
+}
+
+' An Order belongs to exactly one Purchase '
+Order "0..*" --> "1" Purchase
+
+' Each Order uses exactly one TransportModality '
+Order "0..*" --> "1" TransportModality
+
+' An Order owns its selected services '
+Order "1" *--> "0..*" ServiceItem
+
+' An Order contains one or more PurchaseItems '
+Order "1" --> "1..*" PurchaseItem
+
+' ********************************************************
+' Notifications Domain Model
+' ********************************************************
+
+class Notification {
+    -_subject: String <<final>>
+    -_description: String <<final>>
+    +Notification(subject: String, description: String)
+    +getSubject(): String
+    +getDescription(): String
+}
+
+interface NotificationMechanism {
+    +notify(client: Client, notification: Notification): void
+}
+
+class DefaultNotificationMechanism {
+    +notify(client: Client, notification: Notification): void
+}
+
+NotificationMechanism <|.. DefaultNotificationMechanism
+
+' ********************************************************
+' Time Management Domain Model
+' ********************************************************
+
+
+class TimeManager {
+    -_currentDate: int
+    +TimeManager()
+    +getCurrentDate(): int
+    +advanceDate(days: int): void
+    -advanceOneDay(): void
+    -checkOrders(): void
+}
+
+' The TimeManager keeps track of all Orders to check their delivery status '
+TimeManager "1" --> "0..*" Order
 
 @enduml
