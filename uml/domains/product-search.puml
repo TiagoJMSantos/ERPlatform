@@ -1,0 +1,48 @@
+@startuml Product-Search
+title Extensible Product Search Domain
+
+
+
+interface ProductSearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  class NameSearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  class CategorySearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  class OriginSearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  class Product <<external>>
+  interface CountryOriginProvider <<external>>
+  class Erp <<externall>>
+
+  ProductSearchCriterion ..> Product : evaluates
+  ProductSearchCriterion <|.. NameSearchCriterion
+  ProductSearchCriterion <|.. CategorySearchCriterion
+  ProductSearchCriterion <|.. OriginSearchCriterion
+  OriginSearchCriterion ..> CountryOriginProvider : queries origin
+  Erp "1" *--> "0..*" ProductSearchCriterion
+
+  note right of ProductSearchCriterion
+    Stateless criteria registered in Erp (NAME, CATEGORY, ORIGIN):
+        the application layer retrieves the available options from the
+        domain, and adding new criteria does not require changes to commands.
+    
+    Term matching is case-insensitive.
+    
+    Search results are returned in ascending product ID order and
+    do not depend on concrete criterion classes.
+  end note
+
+@enduml

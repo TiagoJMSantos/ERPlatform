@@ -1,0 +1,100 @@
+@startuml Product
+title Product Domain
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Category {
+    - name: String <<final>>
+    ~ Category(name: String)
+    + getName(): String
+  }
+
+  abstract class Product {
+    - id: int <<final>>
+    - name: String <<final>>
+    - basePrice: int <<final>>
+    - baseDeliveryTime: int <<final>>
+    # Product(id: int, name: String, basePrice: int, baseDeliveryTime: int, category: Category)
+    + getId(): int
+    + getName(): String
+    + getBasePrice(): int
+    + getBaseDeliveryTime(): int
+    + getCategory(): Category
+    {abstract} + calculateRecommendedPrice(): double
+    {abstract} + getProvenance(): String
+    {abstract} + getAdditionalInfo(): List<String>
+  }
+
+  class NationalProduct {
+    ~ NationalProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int, category: Category, erp: Erp)
+    + calculateRecommendedPrice(): double
+    + getProvenance(): String
+    + getAdditionalInfo(): List<String>
+  }
+
+  interface CountryOriginProvider {
+    + getCountry(): String
+  }
+
+  class ImportedProduct {
+    - country: String <<final>>
+    - tariff: double <<final>>
+    ~ ImportedProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double)
+    + calculateRecommendedPrice(): double
+    + getProvenance(): String
+    + getAdditionalInfo(): List<String>
+    + getCountry(): String
+    + getTariff(): double
+  }
+
+  class Erp <<external>>
+  class BasketItem <<external>>
+  class InventoryItemDetails <<external>>
+  class ProductSearchCriterion <<externall>>
+  class PurchaseItem <<external>>
+  class OriginSearchCriterion <<external>>
+  
+  
+  Product <|-- NationalProduct
+  Product <|-- ImportedProduct
+  CountryOriginProvider <|.. ImportedProduct
+  Product "0..*" --> "1" Category : category
+  NationalProduct "0..*" --> "1" Erp : queries global stock
+  Erp "1" *--> "0..*" Product
+  BasketItem "0..*" --> "1" Product : basket products
+  InventoryItemDetails "0..*" --> "1" Product : product
+  ProductSearchCriterion ..> Product : evaluates
+  PurchaseItem "0..*" --> "1" Product : product
+  OriginSearchCriterion ..> CountryOriginProvider : queries origin
+
+  note right of Product
+    The recommended price is polymorphic.
+    
+    National product:
+        global stock > 10000 -> 90% of the base price;
+        global stock < 100 -> 130% of the base price;
+        otherwise -> base price.
+    
+    Imported product:
+        base price * (100 + tariff) / 100.
+    
+    The recommended price is not rounded.
+    
+    The only monetary rounding occurs in the sale price:
+        round(recommended price * factor * 100) / 100.
+    
+    getAdditionalInfo() returns unformatted information:
+        empty (national) or [country, tariff] (imported).
+  end note
+
+  note right of CountryOriginProvider
+    Contract for origin-based search:
+        any product whose provenance provides a country
+        implements this interface.
+    
+    The origin criterion depends on the abstraction,
+    not on ImportedProduct.
+  end note
+
+@enduml

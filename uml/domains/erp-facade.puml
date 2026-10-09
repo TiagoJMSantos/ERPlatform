@@ -1,0 +1,111 @@
+@startuml Erp-Facade
+title ERP Facade and Domain Registers
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+  class Erp {
+    - nextCompanyId: int
+    - nextProductId: int
+    - nextPurchaseId: int
+    + Erp()
+    + registerCompany(name: String): Company
+    + registerClient(email: String, name: String): Client
+    + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+    + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+    + registerCategory(name: String): Category
+    + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+    + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+    + addBuyStrategy(strategy: BuyStrategy)
+    + addSearchCriterion(criterion: ProductSearchCriterion)
+    + createPurchase(client: Client, company: Company): Purchase
+    + registerPurchase(purchase: Purchase)
+    + getBasket(client: Client, company: Company): Basket
+    + getProduct(id: int): Product
+    + getCompany(id: int): Company
+    + getClient(email: String): Client
+    + getPurchase(id: int): Purchase
+    + getCategory(name: String): Category
+    + getTransportModality(name: String): TransportModality
+    + getAdditionalService(id: String): AdditionalService
+    + getBuyStrategy(name: String): BuyStrategy
+    + getSearchCriterion(name: String): ProductSearchCriterion
+    + getDefaultBuyStrategy(): BuyStrategy
+    + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+    + getCurrentDate(): int
+    + advanceDate(days: int)
+    + getTotalGlobalAmount(product: Product): int
+    + hasChanged(): boolean
+    + markSaved()
+    + getCategories(): Collection<Category>
+    + getTransportModalities(): Collection<TransportModality>
+    + getAdditionalServices(): Collection<AdditionalService>
+    + getBuyStrategies(): Collection<BuyStrategy>
+    + getSearchCriteria(): Collection<ProductSearchCriterion>
+    + getCompanies(): Collection<Company>
+    + getClients(): Collection<Client>
+    + getProducts(): Collection<Product>
+    + getPurchases(): Collection<Purchase>
+  }
+
+  class Company <<external>>
+  class Client <<external>>
+  class Product <<external>>
+  class Category <<external>>
+  class Purchase <<external>>
+  class TransportModality <<external>>
+  class AdditionalService <<external>>
+  class BuyStrategy <<external>>
+  class ProductSearchCriterion <<external>>
+  class TimeManager <<external>>
+  class ChangeTracker <<external>>
+  class NotificationMechanism <<external>>
+
+  Erp "1" *--> "0..*" Company
+  Erp "1" *--> "0..*" Client
+  Erp "1" *--> "0..*" Product
+  Erp "1" *--> "0..*" Category
+  Erp "1" *--> "0..*" Purchase
+  Erp "1" *--> "0..*" TransportModality
+  Erp "1" *--> "0..*" AdditionalService
+  Erp "1" *--> "1..*" BuyStrategy
+  Erp "1" *--> "0..*" ProductSearchCriterion
+  Erp "1" *--> "1" TimeManager
+  Erp "1" *--> "1" ChangeTracker
+  Erp "0..*" --> "1" NotificationMechanism
+
+  note right of Erp
+    Registration operations are atomic.
+
+    createPurchase() creates a Purchase, assigns its ID and current
+    date, but does not register it in the system.
+
+    registerPurchase() validates the Purchase and atomically registers
+    it in Erp and Company, then submits its orders to TimeManager.
+    
+    A Purchase is never registered if validation or registration fails.
+
+    getBasket returns the basket for a (Client, Company) pair,
+    creating an empty one with the default strategy if none exists.
+
+    getTotalGlobalAmount sums the stock of a product across all companies.
+
+    searchProducts applies the criterion and term, returning results
+    in ascending product ID order. It does not depend on concrete
+    criterion classes.
+
+    The constructor registers FOOD, ELETRONICS and CLOTHES;
+    the UNIC (default) and TERM strategies; the PACKAGE (2, 1 day)
+    and GIFT_CARD (1, 0 days) services; and the NAME, CATEGORY
+    and ORIGIN search criteria.
+
+    Transport modalities are loaded from RATE through
+    registerTransportModality() and maintained in the Erp registry.
+
+    Configuration registries contain no duplicates.
+    No removal operations are defined in the current model;
+    the design allows for future evolution.
+  end note
+
+
+@enduml

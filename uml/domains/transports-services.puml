@@ -1,0 +1,54 @@
+@startuml Transports-Services
+title Transport and Additional Services Domain
+
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class TransportModality {
+    - name: String <<final>>
+    - tariff: int <<final>>
+    - deliveryTime: int <<final>>
+    ~ TransportModality(name: String, tariff: int, deliveryTime: int)
+    + getName(): String
+    + getTariff(): int
+    + getDeliveryTime(): int
+  }
+
+  class AdditionalService {
+    - id: String <<final>>
+    - cost: int <<final>>
+    - addedDeliveryTime: int <<final>>
+    ~ AdditionalService(id: String, cost: int, addedDeliveryTime: int)
+    + getId(): String
+    + getCost(): int
+    + getAddedDeliveryTime(): int
+  }
+
+  class Basket <<external>>
+  class Erp <<externall>>
+  class Order <<externall>>
+  
+  Basket "0..*" --> "0..1" TransportModality : selected transport modality
+  Basket "0..*" --> "0..*" AdditionalService : extra services
+  Erp "1" *--> "0..*" TransportModality
+  Erp "1" *--> "0..*" AdditionalService
+  Order "0..*" --> "1" TransportModality : selected transport modality
+  Order "0..*" --> "0..*" AdditionalService : extra services
+
+  note right of TransportModality
+    Configured through data (provided by RATE); no hardcoded values.
+    
+    New transport modalities do not require changes to the rest of the system.
+  end note
+
+  note right of AdditionalService
+    Concrete class configurable through data: new services require
+    neither subclasses nor changes to Order.
+    
+    It is immutable, allowing the same service to be shared and
+    repeated in an order's list.
+  end note
+
+
+@enduml

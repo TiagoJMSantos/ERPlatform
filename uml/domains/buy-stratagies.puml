@@ -1,0 +1,41 @@
+@startuml Buy-Strategies
+title Purchase Splitting Strategies Domain
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+abstract class BuyStrategy {
+    - name: String <<final>>
+    # BuyStrategy(name: String)
+    {abstract} + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+    + getName(): String
+  }
+
+  class SingleBuyStrategy {
+    + SingleBuyStrategy()
+    + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+  }
+
+  class BuyByDateStrategy {
+    + BuyByDateStrategy()
+    + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+  }
+
+  class PurchaseItem <<external>>
+  class Basket <<external>>
+  class Erp <<external>>
+
+  BuyStrategy <|-- SingleBuyStrategy
+  BuyStrategy <|-- BuyByDateStrategy
+  Basket "0..*" --> "1" BuyStrategy : packing strategy
+  Erp "1" *--> "1..*" BuyStrategy
+
+  note right of BuyByDateStrategy
+    Calculates the average base delivery time of the items.
+    
+    Items with a delivery time <= the average form one order;
+        each item with a delivery time > the average forms its own order.
+  end note
+
+
+@enduml

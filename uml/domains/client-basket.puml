@@ -1,0 +1,114 @@
+@startuml Client-Basket
+title Client and Basket Domain
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Client {
+    - email: String <<final>>
+    - name: String <<final>>
+    - moneySpent: double
+    ~ Client(email: String, name: String, mechanism: NotificationMechanism, tracker: ChangeTracker)
+    + getEmail(): String
+    + getName(): String
+    + getMoneySpent(): double
+    + notify(notification: Notification)
+    + consumeNotifications(): List<Notification>
+    + getNotificationMechanism(): NotificationMechanism
+    + setNotificationMechanism(mechanism: NotificationMechanism)
+    + addNotification(notification: Notification)
+    ~ addMoneySpent(amount: double)
+  }
+
+  class Basket {
+    ~ Basket(client: Client, company: Company, defaultStrategy: BuyStrategy, tracker: ChangeTracker)
+    + getClient(): Client
+    + getCompany(): Company
+    + getStrategy(): BuyStrategy
+    + getTransportModality(): TransportModality
+    + getServices(): List<AdditionalService>
+    + getItems(): Collection<BasketItem>
+    + getAmount(product: Product): int
+    + calculateTotalPrice(): double
+    + canBePurchased(): boolean
+    + changeProduct(product: Product, delta: int): int
+    + setStrategy(strategy: BuyStrategy)
+    + setTransportModality(modality: TransportModality)
+    + addService(service: AdditionalService)
+    + clear()
+    + purchaseBasket(erp: Erp): Purchase
+  }
+
+  class BasketItem {
+    - amount: int
+    ~ BasketItem(product: Product, amount: int)
+    + getProduct(): Product
+    + getAmount(): int
+    ~ addAmount(delta: int)
+  }
+
+  class Product <<external>>
+  class Company <<external>>
+  class BuyStrategy <<external>>
+  class TransportModality <<external>>
+  class AdditionalService <<external>>
+  class Erp <<external>>
+  class ChangeTracker <<external>>
+  class TimeManager <<external>>
+  class Notification <<external>>
+  class NotificationMechanism <<external>>
+  class Purchase <<external>>
+
+
+  Client "1" *-- "0..*" Basket : baskets
+  Basket "1" *--> "0..*" BasketItem : basket rows
+  BasketItem "0..*" --> "1" Product : basket products
+  Basket "0..*" --> "1" Company : company
+  Basket "0..*" --> "1" BuyStrategy : packing strategy
+  Basket "0..*" --> "0..1" TransportModality : selected transport modality
+  Basket "0..*" --> "0..*" AdditionalService : extra services
+  Basket "0..*" --> "1" ChangeTracker : signals changes
+  Client "0..*" --> "1" ChangeTracker : signals changes
+  Company "0..*" --> "0..*" Client : clients that have interacted
+  Erp "1" *--> "0..*" Client
+  Client "1" *--> "0..*" Notification : unsended notifications
+  Client "0..*" --> "1" NotificationMechanism : mecanism
+  TimeManager ..> Client : notifies
+  Purchase "0..*" --> "1" Client : client
+
+
+  note right of Basket
+    There is at most one basket per (Client, Company) pair.
+
+    changeProduct(product, delta) returns the resulting quantity
+    (0 = row removed):
+        Adding items is only allowed if the resulting quantity does
+        not exceed the company's stock;
+        removing items is always allowed if the product is in the
+        basket.
+    
+    An invalid operation does not modify the basket.
+    
+    When the basket gains its first item, the client is registered with the company.
+    
+    The basket does not reserve stock or lock prices.
+    
+    canBePurchased():
+        at least one row and a transport modality selected.
+    
+    purchaseBasket(erp) validates everything (non-empty basket, transport
+    modality, sufficient stock) before any persistent changes:
+        failure leaves the state unchanged.
+        on success: 
+            creates the purchase and orders (according to the strategy);
+            locks prices;
+            decrements stock;
+            debits the client; 
+            registers the purchase (Erp.registerPurchase);
+            calls clear().
+    
+    clear(): 
+        restores the default strategy (UNICA) and removes the transport
+        modality, rows and services.
+  end note
+@enduml
