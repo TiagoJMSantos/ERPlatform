@@ -1,0 +1,33 @@
+@startuml Change-Tracking
+title Change Tracking Domain
+
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class ChangeTracker {
+    - changed: boolean
+    + markChanged(): void
+    + hasChanged(): boolean
+    + markSaved(): void
+  }
+
+  class Company <<external>>
+  class Client <<external>>
+  class Basket <<external>>
+  class TimeManager <<external>>
+  class Erp <<external>>
+
+  Company "0..*" --> "1" ChangeTracker : signals changes
+  Client "0..*" --> "1" ChangeTracker : signals changes
+  Basket "0..*" --> "1" ChangeTracker : signals changes
+  TimeManager "0..*" --> "1" ChangeTracker : signals changes
+  Erp "1" *--> "1" ChangeTracker
+
+  note right of ChangeTracker
+    Shared by all entities that can change outside Erp,
+    to support "Save only if changes exist" and the
+    saveBeforeExit request. Erp operations also mark it as changed.
+  end note
+
+@enduml

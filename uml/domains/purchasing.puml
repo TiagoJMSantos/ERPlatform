@@ -1,0 +1,119 @@
+@startuml Purchasing
+title Purchasing and Orders Domain
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Purchase {
+  - id: int <<final>>
+  - date: int <<final>>
+  ~ Purchase(id: int, client: Client, company: Company, date: int)
+  + getId(): int
+  + getDate(): int
+  + getClient(): Client
+  + getCompany(): Company
+  + getOrders(): List<Order>
+  + getItems(): Collection<PurchaseItem>
+  + calculateProductsTotal(): double
+  + calculateOrdersCost(): double
+  + calculateTotalPrice(): double
+  ~ createOrder(transport: TransportModality, items: Collection<PurchaseItem>, services: List<AdditionalService>): Order
+}
+
+  class PurchaseItem {
+    - amount: int <<final>>
+    - unitPrice: double <<final>>
+    ~ PurchaseItem(product: Product, amount: int, unitPrice: double)
+    + getProduct(): Product
+    + getAmount(): int
+    + getUnitPrice(): double
+    + calculateTotalPrice(): double
+  }
+
+  class Order {
+  ~ Order(transport: TransportModality, items: Collection<PurchaseItem>, services: List<AdditionalService>)
+  + getPurchase(): Purchase
+  + getTransportModality(): TransportModality
+  + getServices(): List<AdditionalService>
+  + getItems(): Collection<PurchaseItem>
+  + getBaseDeliveryTime(): int
+  + getDeliveryTime(): int
+  + getDeliveryDate(): int
+  + calculateItemsValue(): double
+  + calculateProcessingCost(): int
+  + calculateTotalCost(): double
+  + hasOrderArrived(currentDate: int): boolean
+  + arrivesTomorrow(currentDate: int): boolean
+}
+
+  class TransportModality <<external>>
+  class AdditionalService <<external>>
+  class Product <<external>>
+  class Client <<external>>
+  class Company <<external>>
+  class Erp <<external>>
+
+  Purchase "1" *-- "0..*" Order : orders
+  Purchase "1" *-- "0..*" PurchaseItem : purchase rows
+  Purchase "0..*" --> "1" Client : client
+  Purchase "0..*" -- "1" Company : company
+  PurchaseItem "0..*" --> "1" Product : product
+  Order "1" --> "1..*" PurchaseItem : order rows
+  Order "0..*" --> "1" TransportModality : selected transport modality
+  Order "0..*" --> "0..*" AdditionalService : extra services
+  Erp "1" *--> "0..*" Purchase
+
+  note right of Purchase
+    A valid, registered purchase has at least one order
+    and, consequently, at least one purchase item.
+    
+    A purchase can be created before it is complete, but it is
+    only registered in Erp once it is complete.
+    
+    Erp.registerPurchase() validates and atomically registers the
+    purchase, also registers it with Company, and submits its
+    orders to TimeManager.
+
+    getItems() gathers the items from all orders without duplicating state.
+    
+    getOrders() sorts orders by expected delivery date and, in case of a
+    tie, by the ID of the first product in each order.
+    
+    calculateTotalPrice() = calculateProductsTotal() + calculateOrdersCost().
+
+    createOrder(...) is responsible for:
+      1. Creating the Order.
+      2. Establishing the association with the Purchase.
+      3. Registering the Order with the Purchase.
+
+    An Order cannot exist without an associated Purchase, and this association
+    is immutable.
+  end note
+
+  note right of PurchaseItem
+    The unit price is fixed at checkout and does not change
+    when the product or inventory is subsequently modified.
+
+    Each purchase item belongs to a single Purchase and is included
+    in exactly one Order belonging to that same Purchase.
+  end note
+
+  note bottom of Order
+    Order has no identifier of its own.
+
+    Base delivery time = maximum base delivery time among the products in the order.
+
+    Processing cost: 
+        0 if the value of the items is > 50;
+        otherwise 5.
+    
+    Total delivery time = base delivery time + transport time + additional service times.
+    
+    Expected delivery date = purchase date + total delivery time.
+    
+    Cost = processing cost + transport fee + service costs.
+    
+    arrivesTomorrow:
+        currentDate + 1 == expected delivery date.
+  end note
+@enduml

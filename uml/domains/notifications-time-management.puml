@@ -1,0 +1,85 @@
+@startuml Notifications-Time-Management
+title Notifications and Time Management Domain
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+enum NotificationType {
+    DELLIVERY_IS_TOMORROW
+    DELIVERED
+  }
+
+  class Notification {
+    ~ Notification(type: NotificationType, order: Order)
+    + getType(): NotificationType
+    + getOrder(): Order
+  }
+
+  interface NotificationMechanism {
+    + notify(client: Client, notification: Notification)
+  }
+
+  class DefaultNotificationMechanism {
+    + notify(client: Client, notification: Notification)
+  }
+
+  class TimeManager {
+    - currentDate: int
+    ~ TimeManager(tracker: ChangeTracker)
+    + getCurrentDate(): int
+    + advanceDate(days: int)
+    + registerOrders(orders: Collection<Order>)
+    - checkOrders()
+  }
+
+  class Client <<external>>
+  class Order <<external>>
+  class ChangeTracker <<external>>
+  class Erp <<external>>
+
+  TimeManager "0..1" --> "0..*" Order : pending orders
+  TimeManager ..> Notification : creates
+  TimeManager ..> Client : notifies
+  Notification "0..*" --> "1" Order : order
+  NotificationMechanism <|.. DefaultNotificationMechanism
+  Client "1" *--> "0..*" Notification : unsended notifications
+  Client "0..*" --> "1" NotificationMechanism : mecanism
+  Notification "0..*" --> "1" NotificationType : type
+  Erp "0..*" --> "1" NotificationMechanism
+  TimeManager "0..*" --> "1" ChangeTracker : signals changes
+  Erp "1" *--> "1" TimeManager
+
+  note right of TimeManager
+    The initial date is 1.
+
+    If days <= 0:
+        advanceDate has no effect;
+        otherwise, it advances one day at a time and checks
+        the orders on each day.
+    
+    If the current date >= the expected delivery date:
+        it emits DELIVERED once and stops tracking the order;
+        otherwise, if the order arrives tomorrow,
+        it emits DELIVERY_IS_TOMORROW.
+    
+    It only references pending orders:
+        it does not own them.
+    
+    Notifications follow the order of events.
+    
+    Presentation text is generated in erp.app, not here.
+  end note
+
+  note right of DefaultNotificationMechanism
+    The default mechanism stores the notification in the Client
+    itself (addNotification).
+    
+    consumeNotifications returns notifications in emission order
+    and consumes them exactly once.
+    
+    New mechanisms implement NotificationMechanism.
+    
+    Client and TimeManager do not depend on concrete implementations.
+  end note
+
+@enduml
