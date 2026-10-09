@@ -1,0 +1,577 @@
+@startuml ERP
+title ERP — Express Retail Platform
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+' ============================================================
+' CAMADA DE DOMÍNIO — erp.core
+' ============================================================
+package "erp.core" {
+
+  ' -------------------- Catálogo e proveniência --------------------
+  class Category {
+    - name: String {readOnly}
+    ~ Category(name: String)
+    + getName(): String
+  }
+
+  abstract class Product {
+    - id: int {readOnly}
+    - name: String {readOnly}
+    - basePrice: int {readOnly}
+    - baseDeliveryTime: int {readOnly}
+    # Product(id: int, name: String, basePrice: int, baseDeliveryTime: int, category: Category)
+    + getId(): int
+    + getName(): String
+    + getBasePrice(): int
+    + getBaseDeliveryTime(): int
+    + getCategory(): Category
+    {abstract} + calculateRecommendedPrice(): double
+    {abstract} + getProvenance(): String
+    {abstract} + getAdditionalInfo(): List<String>
+  }
+
+  class NationalProduct {
+    ~ NationalProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int, category: Category, erp: Erp)
+    + calculateRecommendedPrice(): double
+    + getProvenance(): String
+    + getAdditionalInfo(): List<String>
+  }
+
+  interface CountryOriginProvider {
+    + getCountry(): String
+  }
+
+  class ImportedProduct {
+    - country: String {readOnly}
+    - tariff: double {readOnly}
+    ~ ImportedProduct(id: int, name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double)
+    + calculateRecommendedPrice(): double
+    + getProvenance(): String
+    + getAdditionalInfo(): List<String>
+    + getCountry(): String
+    + getTariff(): double
+  }
+
+  Product <|-- NationalProduct
+  Product <|-- ImportedProduct
+  CountryOriginProvider <|.. ImportedProduct
+  Product "0..*" --> "1" Category : categoria
+  NationalProduct "0..*" --> "1" Erp : consulta stock global
+
+  note right of Product
+    O preço recomendado é polimórfico.
+    Produto nacional:
+    stock global > 10000 -> 90% do preço base;
+    stock global < 100 -> 130% do preço base;
+    caso contrário -> preço base.
+    Produto importado:
+    preço base * (100 + tarifa) / 100.
+    Não se arredonda o preço recomendado.
+    O único arredondamento monetário ocorre no
+    preço de venda: round(preço recomendado * factor * 100) / 100.
+    getAdditionalInfo() devolve a informação adicional
+    sem formatação: vazia (nacional) ou [país, tarifa] (importado).
+  end note
+
+  note right of CountryOriginProvider
+    Contrato de pesquisa por origem: qualquer produto cuja
+    proveniência disponibilize um país implementa esta interface.
+    O critério de origem depende da abstração, não de ImportedProduct.
+  end note
+
+  ' -------------------- Pesquisa extensível --------------------
+  interface ProductSearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  class NameSearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  class CategorySearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  class OriginSearchCriterion {
+    + getName(): String
+    + matches(product: Product, term: String): boolean
+  }
+
+  ProductSearchCriterion <|.. NameSearchCriterion
+  ProductSearchCriterion <|.. CategorySearchCriterion
+  ProductSearchCriterion <|.. OriginSearchCriterion
+  OriginSearchCriterion ..> CountryOriginProvider : consulta origem
+
+  note right of ProductSearchCriterion
+    Critérios sem estado, registados no Erp (NOME, CATEGORIA, ORIGEM):
+    a camada de aplicação obtém as opções do domínio e novos
+    critérios não exigem alterações aos comandos.
+    A comparação do termo ignora maiúsculas/minúsculas.
+    A pesquisa devolve produtos por ID crescente e não
+    depende das classes concretas de critérios.
+  end note
+
+  ' -------------------- Empresas e inventário --------------------
+  class Company {
+    - id: int {readOnly}
+    - name: String {readOnly}
+    ~ Company(id: int, name: String, tracker: ChangeTracker)
+    + changeProductDetails(product: Product, stockDelta: int, newPriceMultiplier: double): void
+    + supplies(product: Product): boolean
+    + calculateFinalPrice(product: Product): double
+    + getId(): int
+    + getName(): String
+    + getInventoryDetails(): Collection<InventoryItemDetails>
+    + getInventoryDetail(product: Product): InventoryItemDetails
+    + getClients(): Collection<Client>
+    + getPurchases(): Collection<Purchase>
+    ~ decreaseStock(product: Product, amount: int): void
+    ~ addClient(client: Client): void
+    ~ addPurchase(purchase: Purchase): void
+  }
+
+  class InventoryItemDetails {
+    - amount: int
+    - priceMultiplier: double
+    ~ InventoryItemDetails(product: Product, amount: int, priceMultiplier: double)
+    + getProduct(): Product
+    + getAmount(): int
+    + getPriceMultiplier(): double
+    ~ changeAmount(delta: int): void
+    ~ setPriceMultiplier(multiplier: double): void
+  }
+
+  Company "1" *--> "0..*" InventoryItemDetails : inventário
+  InventoryItemDetails "0..*" --> "1" Product : produto
+  Company "0..*" --> "0..*" Client : clientes que interagiram
+
+  note right of Company
+    changeProductDetails soma stockDelta ao inventário e substitui o fator.
+    Só altera se a quantidade resultante for >= 0 e o fator > 0;
+    se a empresa ainda não fornece o produto, quantidade e fator
+    têm de ser ambos > 0. Caso inválido: lança
+    InvalidInventoryChangeException e não altera o estado.
+    getInventoryDetail lança ProductNotSuppliedException.
+    Um cliente interage com a empresa assim que o seu cabaz nessa
+    empresa passa a ter algo (Basket regista-o via addClient).
+  end note
+
+  note right of InventoryItemDetails
+    Associa uma empresa a um produto.
+    amount = 0 significa indisponível nessa empresa;
+    o produto e a associação permanecem registados.
+  end note
+
+  ' -------------------- Clientes e cabazes --------------------
+  class Client {
+    - email: String {readOnly}
+    - name: String {readOnly}
+    - moneySpent: double
+    ~ Client(email: String, name: String, mechanism: NotificationMechanism, tracker: ChangeTracker)
+    + getEmail(): String
+    + getName(): String
+    + getMoneySpent(): double
+    + notify(notification: Notification): void
+    + consumeNotifications(): List<Notification>
+    + getNotificationMechanism(): NotificationMechanism
+    + setNotificationMechanism(mechanism: NotificationMechanism): void
+    + addNotification(notification: Notification): void
+    ~ addMoneySpent(amount: double): void
+  }
+
+  class Basket {
+    ~ Basket(client: Client, company: Company, defaultStrategy: BuyStrategy, tracker: ChangeTracker)
+    + getClient(): Client
+    + getCompany(): Company
+    + getStrategy(): BuyStrategy
+    + getTransportModality(): TransportModality
+    + getServices(): List<AdditionalService>
+    + getItems(): Collection<BasketItem>
+    + getAmount(product: Product): int
+    + calculateTotalPrice(): double
+    + canBePurchased(): boolean
+    + changeProduct(product: Product, delta: int): int
+    + setStrategy(strategy: BuyStrategy): void
+    + setTransportModality(modality: TransportModality): void
+    + addService(service: AdditionalService): void
+    + clear(): void
+    + purchaseBasket(erp: Erp): Purchase
+  }
+
+  class BasketItem {
+    - amount: int
+    ~ BasketItem(product: Product, amount: int)
+    + getProduct(): Product
+    + getAmount(): int
+    ~ addAmount(delta: int): void
+  }
+
+  Client "1" *-- "0..*" Basket : cabazes
+  Basket "1" *--> "0..*" BasketItem : linhas
+  BasketItem "0..*" --> "1" Product : produto
+  Basket "0..*" --> "1" Company : empresa
+  Basket "0..*" --> "1" BuyStrategy : estratégia
+  Basket "0..*" --> "0..1" TransportModality : modalidade seleccionada
+  Basket "0..*" --> "0..*" AdditionalService : serviços (por ordem de adição, repetíveis)
+
+  note right of Basket
+    Existe no máximo um cabaz por par (Client, Company).
+    changeProduct(product, delta) devolve a quantidade resultante
+    (0 = linha removida). Acrescentar só é aceite se a quantidade
+    resultante não exceder o stock da empresa; retirar é sempre
+    aceite se o produto estiver no cabaz.
+    Lança ProductNotSuppliedException, InsufficientInventoryException
+    ou ProductNotInBasketException; uma operação inválida não altera
+    o cabaz. Quando o cabaz passa a ter linhas, regista o cliente
+    na empresa.
+    O cabaz não reserva stock nem fixa preços.
+    canBePurchased(): pelo menos uma linha e modalidade escolhida.
+    purchaseBasket(erp) valida tudo (cabaz não vazio, modalidade,
+    stock suficiente) antes de qualquer alteração persistente; falha
+    com BasketNotPurchasableException ou InsufficientInventoryException
+    e não altera o estado.
+    Sucesso: cria a compra e as encomendas (estratégia), fixa preços,
+    decrementa stock, debita o cliente, regista a compra (Erp.registerPurchase)
+    e faz clear().
+    clear(): repõe a estratégia por omissão (UNICA) e remove modalidade,
+    linhas e serviços.
+  end note
+
+  ' -------------------- Compras, linhas e encomendas --------------------
+  class Purchase {
+  - id: int {readOnly}
+  - date: int {readOnly}
+  ~ Purchase(id: int, client: Client, company: Company, date: int)
+  + getId(): int
+  + getDate(): int
+  + getClient(): Client
+  + getCompany(): Company
+  + getOrders(): List<Order>
+  + getItems(): Collection<PurchaseItem>
+  + calculateProductsTotal(): double
+  + calculateOrdersCost(): double
+  + calculateTotalPrice(): double
+  ~ createOrder(transport: TransportModality, items: Collection<PurchaseItem>, services: List<AdditionalService>): Order
+}
+
+  class PurchaseItem {
+    - amount: int {readOnly}
+    - unitPrice: double {readOnly}
+    ~ PurchaseItem(product: Product, amount: int, unitPrice: double)
+    + getProduct(): Product
+    + getAmount(): int
+    + getUnitPrice(): double
+    + calculateTotalPrice(): double
+  }
+
+  class Order {
+  ~ Order(transport: TransportModality, items: Collection<PurchaseItem>, services: List<AdditionalService>)
+  + getPurchase(): Purchase
+  + getTransportModality(): TransportModality
+  + getServices(): List<AdditionalService>
+  + getItems(): Collection<PurchaseItem>
+  + getBaseDeliveryTime(): int
+  + getDeliveryTime(): int
+  + getDeliveryDate(): int
+  + calculateItemsValue(): double
+  + calculateProcessingCost(): int
+  + calculateTotalCost(): double
+  + hasOrderArrived(currentDate: int): boolean
+  + arrivesTomorrow(currentDate: int): boolean
+}
+
+
+  Purchase "1" *-- "0..*" Order : encomendas
+  Purchase "1" *-- "0..*" PurchaseItem : linhas da compra
+  Purchase "0..*" --> "1" Client : cliente
+  Purchase "0..*" -- "1" Company : empresa
+  PurchaseItem "0..*" --> "1" Product : produto
+  Order "1" --> "1..*" PurchaseItem : linhas incluídas
+  Order "0..*" --> "1" TransportModality : modalidade
+  Order "0..*" --> "0..*" AdditionalService : serviços
+
+  note right of Purchase
+    Uma compra válida e registada tem pelo menos uma encomenda
+    e, consequentemente, pelo menos uma linha.
+    A compra pode ser criada antes de estar completa, mas só é
+    registada no Erp quando estiver completa.
+    Erp.registerPurchase valida e regista atomicamente a compra,
+    também na Company, e entrega as encomendas ao TimeManager.
+
+    getItems() reúne as linhas das encomendas sem duplicar estado.
+    getOrders() ordena por data prevista e, em empate, pelo id do
+    primeiro produto da encomenda.
+    calculateTotalPrice() = calculateProductsTotal() + calculateOrdersCost().
+
+    createOrder(...) é responsável por:
+      1. Criar a Order.
+      2. Estabelecer a associação à Purchase.
+      3. Registar a Order na Purchase.
+    
+    Uma Order não pode existir sem uma Purchase
+    associada, e essa associação é imutável.
+  end note
+
+  note right of PurchaseItem
+    O preço unitário é fixado no checkout e não muda com
+    alterações posteriores ao produto ou ao inventário.
+    Cada linha pertence a uma única Purchase e é incluída
+    em exactamente uma Order dessa mesma Purchase.
+  end note
+
+  note bottom of Order
+    Order não possui identificador próprio.
+    Prazo base = máximo dos prazos base dos produtos da encomenda.
+    Custo de processamento: 0 se o valor dos artigos for > 50; senão 5.
+    Prazo total = prazo base + tempo de transporte + tempos adicionais dos serviços.
+    Data prevista = data da compra + prazo total.
+    Custo = processamento + tarifa de transporte + custos dos serviços.
+    arrivesTomorrow: currentDate + 1 == data prevista.
+  end note
+
+  ' -------------------- Estratégias de divisão --------------------
+  abstract class BuyStrategy {
+    - name: String {readOnly}
+    # BuyStrategy(name: String)
+    {abstract} + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+    + getName(): String
+  }
+
+  class SingleBuyStrategy {
+    + SingleBuyStrategy()
+    + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+  }
+
+  class BuyByDateStrategy {
+    + BuyByDateStrategy()
+    + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
+  }
+
+  BuyStrategy <|-- SingleBuyStrategy
+  BuyStrategy <|-- BuyByDateStrategy
+
+  note right of BuyByDateStrategy
+    Calcula a média dos prazos base das linhas.
+    As linhas com prazo <= média formam uma encomenda;
+    cada linha com prazo > média forma uma encomenda própria.
+    Novas estratégias especializam BuyStrategy.
+  end note
+
+  ' -------------------- Transporte e serviços --------------------
+  class TransportModality {
+    - name: String {readOnly}
+    - tariff: int {readOnly}
+    - deliveryTime: int {readOnly}
+    ~ TransportModality(name: String, tariff: int, deliveryTime: int)
+    + getName(): String
+    + getTariff(): int
+    + getDeliveryTime(): int
+  }
+
+  class AdditionalService {
+    - id: String {readOnly}
+    - cost: int {readOnly}
+    - addedDeliveryTime: int {readOnly}
+    ~ AdditionalService(id: String, cost: int, addedDeliveryTime: int)
+    + getId(): String
+    + getCost(): int
+    + getAddedDeliveryTime(): int
+  }
+
+  note right of TransportModality
+    Parametrizada por dados (vindos de RATE); nada fixo no código.
+    Novas modalidades não exigem alterações ao resto do sistema.
+  end note
+
+  note right of AdditionalService
+    Classe concreta configurável por dados: novos serviços não exigem
+    subclasses nem alterações a Order. É imutável, pelo que o mesmo
+    serviço pode ser partilhado e repetido na lista de uma encomenda.
+  end note
+
+  ' -------------------- Notificações e gestão do tempo --------------------
+  enum NotificationType {
+    ENTREGA_AMANHA
+    ENTREGUE
+  }
+
+  class Notification {
+    ~ Notification(type: NotificationType, order: Order)
+    + getType(): NotificationType
+    + getOrder(): Order
+  }
+
+  Notification "0..*" --> "1" Order : encomenda
+
+  interface NotificationMechanism {
+    + notify(client: Client, notification: Notification): void
+  }
+
+  class DefaultNotificationMechanism {
+    + notify(client: Client, notification: Notification): void
+  }
+
+  NotificationMechanism <|.. DefaultNotificationMechanism
+  Client "1" *--> "0..*" Notification : notificações por consumir
+  Client "0..*" --> "1" NotificationMechanism : mecanismo
+  Notification "0..*" --> "1" NotificationType : tipo
+
+  class TimeManager {
+    - currentDate: int
+    ~ TimeManager(tracker: ChangeTracker)
+    + getCurrentDate(): int
+    + advanceDate(days: int): void
+    + registerOrders(orders: Collection<Order>): void
+    - checkOrders(): void
+  }
+
+  TimeManager "0..1" --> "0..*" Order : encomendas pendentes
+  TimeManager ..> Notification : cria
+  TimeManager ..> Client : notifica
+
+  note right of TimeManager
+    A data inicial é 1.
+    Se days <= 0, advanceDate não tem efeito; caso contrário,
+    avança um dia de cada vez e verifica as encomendas em cada dia.
+    Se a data actual >= data prevista emite ENTREGUE uma vez e deixa
+    de acompanhar a encomenda; senão, se chega amanhã,
+    emite ENTREGA_AMANHA.
+    Apenas referencia encomendas pendentes; não as possui.
+    As notificações seguem a ordem dos acontecimentos.
+    O texto de apresentação é produzido em erp.app, não aqui.
+  end note
+
+  note right of DefaultNotificationMechanism
+    O mecanismo por omissão guarda a notificação no próprio Client
+    (addNotification). consumeNotifications devolve-as pela ordem
+    de emissão e consome-as uma única vez.
+    Novos mecanismos implementam NotificationMechanism; Client e
+    TimeManager não dependem das implementações concretas.
+  end note
+
+  ' -------------------- Deteção de alterações --------------------
+  class ChangeTracker {
+    - changed: boolean
+    + markChanged(): void
+    + hasChanged(): boolean
+    + markSaved(): void
+  }
+
+  Company "0..*" --> "1" ChangeTracker : sinaliza alterações
+  Client "0..*" --> "1" ChangeTracker : sinaliza alterações
+  Basket "0..*" --> "1" ChangeTracker : sinaliza alterações
+  TimeManager "0..*" --> "1" ChangeTracker : sinaliza alterações
+
+  note right of ChangeTracker
+    Partilhado por todas as entidades que se alteram fora do Erp,
+    para suportar "Guardar só se houver alterações" e o pedido
+    saveBeforeExit. Também é sinalizado pelas operações do Erp.
+  end note
+
+  ' -------------------- Fachada e registos do domínio --------------------
+  class Erp {
+    - nextCompanyId: int
+    - nextProductId: int
+    - nextPurchaseId: int
+    + Erp()
+    + registerCompany(name: String): Company
+    + registerClient(email: String, name: String): Client
+    + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+    + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+    + registerCategory(name: String): Category
+    + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+    + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+    + addBuyStrategy(strategy: BuyStrategy): void
+    + addSearchCriterion(criterion: ProductSearchCriterion): void
+    + createPurchase(client: Client, company: Company): Purchase
+    + registerPurchase(purchase: Purchase): void
+    + getBasket(client: Client, company: Company): Basket
+    + getProduct(id: int): Product
+    + getCompany(id: int): Company
+    + getClient(email: String): Client
+    + getPurchase(id: int): Purchase
+    + getCategory(name: String): Category
+    + getTransportModality(name: String): TransportModality
+    + getAdditionalService(id: String): AdditionalService
+    + getBuyStrategy(name: String): BuyStrategy
+    + getSearchCriterion(name: String): ProductSearchCriterion
+    + getDefaultBuyStrategy(): BuyStrategy
+    + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+    + getCurrentDate(): int
+    + advanceDate(days: int): void
+    + getTotalGlobalAmount(product: Product): int
+    + hasChanged(): boolean
+    + markSaved(): void
+    + getCategories(): Collection<Category>
+    + getTransportModalities(): Collection<TransportModality>
+    + getAdditionalServices(): Collection<AdditionalService>
+    + getBuyStrategies(): Collection<BuyStrategy>
+    + getSearchCriteria(): Collection<ProductSearchCriterion>
+    + getCompanies(): Collection<Company>
+    + getClients(): Collection<Client>
+    + getProducts(): Collection<Product>
+    + getPurchases(): Collection<Purchase>
+  }
+
+  Erp "1" *--> "0..*" Company
+  Erp "1" *--> "0..*" Client
+  Erp "1" *--> "0..*" Product
+  Erp "1" *--> "0..*" Category
+  Erp "1" *--> "0..*" Purchase
+  Erp "1" *--> "0..*" TransportModality
+  Erp "1" *--> "0..*" AdditionalService
+  Erp "1" *--> "1..*" BuyStrategy
+  Erp "1" *--> "0..*" ProductSearchCriterion
+  Erp "1" *--> "1" TimeManager
+  Erp "1" *--> "1" ChangeTracker
+  Erp "0..*" --> "1" NotificationMechanism : mecanismo por omissão
+  Erp "0..*" --> "1" BuyStrategy : estratégia por omissão
+
+  note right of Erp
+    Atribui IDs incrementais a Company, Product e Purchase.
+    As operações de criação e registo das entidades são atómicas,
+    excepto no caso de Purchase.
+
+    createPurchase cria uma Purchase ainda não registada,
+    atribuindo-lhe um identificador e a data actual.
+
+    A Purchase só pode ser registada quando estiver completa,
+    contendo pelo menos uma Order e uma PurchaseItem.
+
+    registerPurchase valida e regista a Purchase atomicamente
+    no Erp e na Company, e entrega as encomendas ao TimeManager.
+
+    Uma Purchase incompleta nunca é registada.
+    
+    getBasket devolve o cabaz do par (cliente, empresa), criando-o
+    vazio (com a estratégia por omissão) se ainda não existir.
+    createPurchase atribui id e data actual; registerPurchase é atómico:
+    regista a compra no Erp e na Company e entrega as encomendas ao
+    TimeManager. Uma compra incompleta nunca é registada.
+    getTotalGlobalAmount soma o stock do produto em todas as empresas.
+    searchProducts aplica critério e termo e devolve por ID crescente;
+    não conhece classes concretas de critérios.
+    O construtor regista ALIMENTAR, ELECTRONICA, VESTUARIO; as estratégias
+    UNICA (por omissão) e PRAZO; os serviços EMBRULHO (2, 1 dia) e
+    CARTAO_OFERTA (1, 0 dias); e os critérios NOME, CATEGORIA, ORIGEM.
+    As modalidades de transporte NÃO são registadas aqui: vêm só de RATE.
+    Os registos de configuração não têm duplicados. Não há remoções
+    nos casos descritos; o desenho permite evolução futura.
+  end note
+
+}
+
+note "Invariantes transversais do domínio:\nNomes de categoria, produto, empresa, cliente, modalidade,\nestratégia, critério e serviço não vazios.\nEmail de cliente único; IDs de empresa, produto e compra únicos;\nnomes/IDs das configurações únicos nos respetivos registos.\nPreço base inteiro positivo; fator multiplicativo positivo;\nquantidades positivas nas operações de cabaz e no registo de\ndisponibilidades.\nUma operação rejeitada preserva integralmente o estado afetado." as DOMAIN_CONTRACTS
+
+note bottom of erp.core.Erp
+  Fronteira arquitetural: erp.core contém o domínio e as regras
+  de negócio; erp.app coordena a aplicação e a persistência.
+  A camada de domínio não depende da interface com o utilizador.
+end note
+
+@enduml
