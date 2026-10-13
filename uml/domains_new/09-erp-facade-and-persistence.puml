@@ -5,7 +5,6 @@ skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
 class ErpManager {
-  - _erp: Erp
   - _filename: String
   + save()
   + saveAs(filename: String)
@@ -48,7 +47,6 @@ class Erp {
   - _nextCompanyId: int
   - _nextProductId: int
   - _nextPurchaseId: int
-  + importFile(filename: String)
   + registerCompany(name: String): Company
   + registerClient(email: String, name: String): Client
   + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
