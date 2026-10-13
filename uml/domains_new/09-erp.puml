@@ -1,48 +1,9 @@
-@startuml Erp-Facade-Persistence
-title ERP Facade and Persistence Domain
+@startuml Erp
+title ERP Domain
 left to right direction
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-class ErpManager {
-  - _filename: String
-  + save()
-  + saveAs(filename: String)
-  + load(filename: String)
-  + importFile(filename: String)
-  + getCurrentDate(): int
-  + advanceDate(days: int)
-  + registerCompany(name: String): Company
-  + registerCategory(name: String): Category
-  + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
-  + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
-  + getCompany(id: int): Company
-  + getCompanies(): Collection<Company>
-  + changeProductInventory(companyId: int, productId: int, stockDelta: int, newPriceMultiplier: double)
-  + getCompanyProducts(companyId: int): Collection<InventoryItemDetails>
-  + getCompanyClients(companyId: int): Collection<Client>
-  + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
-  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, internationalDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
-  + getProduct(id: int): Product
-  + getProducts(): Collection<Product>
-  + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
-  + addBuyStrategy(strategy: BuyStrategy)
-  + addSearchCriterion(criterion: ProductSearchCriterion)
-  + registerClient(email: String, name: String): Client
-  + getClient(email: String): Client
-  + getClients(): Collection<Client>
-  + consumeClientNotifications(email: String): List<Notification>
-  + getBasket(email: String, companyId: int): Basket
-  + createPurchase(email: String, companyId: int): Purchase
-  + registerPurchase(purchase: Purchase): void
-  + getPurchase(id: int): Purchase
-  + getPurchases(): Collection<Purchase>
-  + getCategories(): Collection<Category>
-  + getTransportModalities(): Collection<TransportModality>
-  + getAdditionalServices(): Collection<AdditionalService>
-  + getBuyStrategies(): Collection<BuyStrategy>
-  + getSearchCriteria(): Collection<ProductSearchCriterion>
-}
 class Erp {
   - _nextCompanyId: int
   - _nextProductId: int
@@ -101,7 +62,6 @@ class InventoryItemDetails <<external>>
 class TimeManager <<external>>
 class ChangeTracker <<external>>
 
-ErpManager "1" --> "1" Erp : manages (_erp)
 Erp "1" --> "0..*" Company
 Erp "1" --> "0..*" Client
 Erp "1" --> "0..*" Product
@@ -116,17 +76,7 @@ Erp "1" --> "1" TimeManager
 Erp "1" --> "1" ChangeTracker
 
 note bottom of Erp
-  This file owns the complete Erp and ErpManager definitions.
-  Other domain files repeat only cross-domain types as <<external>>;
-  the original cross-domain associations are kept in the domain where
-  they are most relevant, with the Erp registry associations retained here.
-end note
-
-note right of ErpManager
-  ErpManager is the application-facing facade. It resolves user-level
-  identifiers, delegates domain operations to Erp, and owns the current
-  file association and serialized save/load lifecycle.
-  Erp owns importFile as the domain import operation; ErpManager's
-  importFile only delegates it and translates errors for the application.
+  This file owns the complete Erp definition and its domain registries.
+  Other domain files repeat only cross-domain types as <<external>>.
 end note
 @enduml

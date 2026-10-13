@@ -21,13 +21,14 @@ ERPlatform is a Java ERP domain-model project. The domain package is `erp.core`;
 6. `06-transport-services.puml`: `TransportModality` and `AdditionalService`.
 7. `07-notifications-time.puml`: `NotificationType`, `Notification`, and `TimeManager`.
 8. `08-change-tracking.puml`: `ChangeTracker`.
-9. `09-erp-facade-and-persistence.puml`: `ErpManager` and `Erp`.
+9. `09-erp.puml`: `Erp` and its domain registries.
+10. `10-erp-manager-and-persistence.puml`: `ErpManager` and the application-facing persistence facade.
 
 Cross-domain classes may be declared as `<<external>>` in a domain file so that relevant associations remain visible. Do not duplicate full class definitions across domains.
 
 ## Design decisions
 
-- `ErpManager` is the application-facing facade. It owns the current `Erp`, the file association, persistence operations, and command-facing delegators.
+- `ErpManager` is a separate application-facing facade domain. It owns the current `Erp`, the file association, persistence operations, and command-facing delegators.
 - `Erp` owns domain registries and domain operations. Its `importFile()` performs domain import; `ErpManager.importFile()` delegates to it and translates errors for the application layer.
 - `BuyStrategy` is outside the modeled domain: show it only as `<<external>>` where the `Basket` and `Erp` refer to it. Do not define its fields, methods, concrete strategies, or a separate strategy domain.
 - `ImportedProduct` has its own `internationalDeliveryTime`, distinct from the inherited `Product.baseDeliveryTime`; include that value in the registration signature.
