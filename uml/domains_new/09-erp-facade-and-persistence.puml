@@ -45,16 +45,16 @@ class TimeManager <<external>>
 class ChangeTracker <<external>>
 
 ErpManager "1" --> "1" Erp : manages (_erp)
-Erp "1" *--> "0..*" Company
-Erp "1" *--> "0..*" Client
-Erp "1" *--> "0..*" Product
-Erp "1" *--> "0..*" Category
-Erp "1" *--> "0..*" Purchase
-Erp "1" *--> "0..*" TransportModality
-Erp "1" *--> "0..*" AdditionalService
-Erp "1" *--> "0..*" ProductSearchCriterion
-Erp "1" *--> "1" TimeManager
-Erp "1" *--> "1" ChangeTracker
+Erp "1" --> "0..*" Company
+Erp "1" --> "0..*" Client
+Erp "1" --> "0..*" Product
+Erp "1" --> "0..*" Category
+Erp "1" --> "0..*" Purchase
+Erp "1" --> "0..*" TransportModality
+Erp "1" --> "0..*" AdditionalService
+Erp "1" --> "0..*" ProductSearchCriterion
+Erp "1" --> "1" TimeManager
+Erp "1" --> "1" ChangeTracker
 
 note bottom of Erp
   This file owns the complete Erp and ErpManager definitions.

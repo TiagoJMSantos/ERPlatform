@@ -33,16 +33,16 @@ class Erp <<external>>
 class Notification <<external>>
 class ChangeTracker <<external>>
 
-Client "1" *-- "0..*" Basket : baskets
-Basket "1" *--> "0..*" BasketItem : basket rows
+Client "1" -- "0..*" Basket : baskets
+Basket "1" --> "0..*" BasketItem : basket rows
 BasketItem "0..*" --> "1" Product : product
 Basket "0..*" --> "1" Company : company
 Basket "0..*" --> "0..1" TransportModality : selected transport modality
 Basket "0..*" --> "0..*" AdditionalService : extra services
-Client "1" *--> "0..*" Notification : unsent notifications
+Client "1" --> "0..*" Notification : unsent notifications
 Basket "0..*" --> "1" ChangeTracker : signals changes
 Client "0..*" --> "1" ChangeTracker : signals changes
 Company "0..*" --> "0..*" Client : clients that have interacted
-Erp "1" *--> "0..*" Client
+Erp "1" --> "0..*" Client
 Purchase "0..*" --> "1" Client : client
 @enduml

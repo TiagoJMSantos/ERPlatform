@@ -36,5 +36,5 @@ Product <|-- ImportedProduct
 CountryOriginProvider <|.. ImportedProduct
 Product "0..*" --> "1" Category : category
 NationalProduct "0..*" --> "1" Erp : queries global stock
-Erp "1" *--> "0..*" Product
+Erp "1" --> "0..*" Product
 @enduml

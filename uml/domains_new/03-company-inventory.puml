@@ -25,10 +25,10 @@ class Basket <<external>>
 class Purchase <<external>>
 class Erp <<external>>
 
-Company "1" *--> "0..*" InventoryItemDetails : inventory
+Company "1" --> "0..*" InventoryItemDetails : inventory
 InventoryItemDetails "0..*" --> "1" Product : product
 Company "0..*" --> "0..*" Client : clients that have interacted
 Basket "0..*" --> "1" Company : company
 Purchase "0..*" -- "1" Company : company
-Erp "1" *--> "0..*" Company
+Erp "1" --> "0..*" Company
 @enduml

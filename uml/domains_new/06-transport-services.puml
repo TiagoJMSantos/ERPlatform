@@ -22,6 +22,6 @@ Basket "0..*" --> "0..1" TransportModality : selected transport modality
 Basket "0..*" --> "0..*" AdditionalService : extra services
 Order "0..*" --> "1" TransportModality : selected transport modality
 Order "0..*" --> "0..*" AdditionalService : extra services
-Erp "1" *--> "0..*" TransportModality
-Erp "1" *--> "0..*" AdditionalService
+Erp "1" --> "0..*" TransportModality
+Erp "1" --> "0..*" AdditionalService
 @enduml

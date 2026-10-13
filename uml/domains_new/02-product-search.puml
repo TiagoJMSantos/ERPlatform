@@ -25,5 +25,5 @@ ProductSearchCriterion <|.. CategorySearchCriterion
 ProductSearchCriterion <|.. OriginSearchCriterion
 ProductSearchCriterion ..> Product : evaluates
 OriginSearchCriterion ..> CountryOriginProvider : queries origin
-Erp "1" *--> "0..*" ProductSearchCriterion
+Erp "1" --> "0..*" ProductSearchCriterion
 @enduml

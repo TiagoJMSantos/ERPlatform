@@ -24,7 +24,7 @@ class Erp <<external>>
 Notification "0..*" --> "1" Order : order
 Notification "0..*" --> "1" NotificationType : type
 TimeManager "0..1" --> "0..*" Order : pending orders
-Client "1" *--> "0..*" Notification : unsent notifications
+Client "1" --> "0..*" Notification : unsent notifications
 TimeManager "0..*" --> "1" ChangeTracker : signals changes
-Erp "1" *--> "1" TimeManager
+Erp "1" --> "1" TimeManager
 @enduml

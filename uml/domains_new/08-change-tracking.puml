@@ -19,5 +19,5 @@ Company "0..*" --> "1" ChangeTracker : signals changes
 Client "0..*" --> "1" ChangeTracker : signals changes
 Basket "0..*" --> "1" ChangeTracker : signals changes
 TimeManager "0..*" --> "1" ChangeTracker : signals changes
-Erp "1" *--> "1" ChangeTracker
+Erp "1" --> "1" ChangeTracker
 @enduml
