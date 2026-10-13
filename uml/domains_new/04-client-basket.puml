@@ -41,7 +41,6 @@ Client "1" -- "0..*" Basket : baskets
 Basket "1" --> "0..*" BasketItem : basket rows
 BasketItem "0..*" --> "1" Product : product
 Basket "0..*" --> "1" Company : company
-Basket "0..*" --> "1" BuyStrategy : selected strategy
 Basket "0..*" --> "0..1" TransportModality : selected transport modality
 Basket "0..*" --> "0..*" AdditionalService : extra services
 Client "1" --> "0..*" Notification : unsent notifications
@@ -52,6 +51,7 @@ Erp "1" --> "0..*" Client
 Purchase "0..*" --> "1" Client : client
 
 note right of Basket
-  There is at most one Basket for each (Client, Company) pair.
+  {unique (Client, Company)}
+  There is at most one Basket for each client and company pair.
 end note
 @enduml

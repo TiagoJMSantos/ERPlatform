@@ -15,7 +15,6 @@ class Erp {
   + registerCategory(name: String): Category
   + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
   + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
-  + addBuyStrategy(strategy: BuyStrategy)
   + addSearchCriterion(criterion: ProductSearchCriterion)
   + createPurchase(client: Client, company: Company): Purchase
   + registerPurchase(purchase: Purchase)
@@ -27,7 +26,6 @@ class Erp {
   + getCategory(name: String): Category
   + getTransportModality(name: String): TransportModality
   + getAdditionalService(id: String): AdditionalService
-  + getBuyStrategy(name: String): BuyStrategy
   + getSearchCriterion(name: String): ProductSearchCriterion
   + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
   + getCurrentDate(): int
@@ -38,7 +36,6 @@ class Erp {
   + getCategories(): Collection<Category>
   + getTransportModalities(): Collection<TransportModality>
   + getAdditionalServices(): Collection<AdditionalService>
-  + getBuyStrategies(): Collection<BuyStrategy>
   + getSearchCriteria(): Collection<ProductSearchCriterion>
   + getCompanies(): Collection<Company>
   + getClients(): Collection<Client>
@@ -55,7 +52,6 @@ class Purchase <<external>>
 class TransportModality <<external>>
 class AdditionalService <<external>>
 class Basket <<external>>
-class BuyStrategy <<external>>
 interface ProductSearchCriterion <<external>>
 class Notification <<external>>
 class InventoryItemDetails <<external>>
@@ -69,8 +65,6 @@ Erp "1" --> "0..*" Category
 Erp "1" --> "0..*" Purchase
 Erp "1" --> "0..*" TransportModality
 Erp "1" --> "0..*" AdditionalService
-Erp "1" --> "1..*" BuyStrategy
-Erp "0..*" --> "1" BuyStrategy : default strategy
 Erp "1" --> "0..*" ProductSearchCriterion
 Erp "1" --> "1" TimeManager
 Erp "1" --> "1" ChangeTracker

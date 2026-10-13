@@ -238,6 +238,9 @@ package "erp.core" {
   Basket "0..*" --> "0..1" TransportModality : selected transport modality
   Basket "0..*" --> "0..*" AdditionalService : extra services (ordered and repeatable)
 
+  note "{unique (Client, Company)}\nAt most one Basket exists for each client and company pair." as BASKET_UNIQUENESS
+  BASKET_UNIQUENESS .. Basket
+
   note right of Basket
     Existe no máximo um cabaz por par (Client, Company).
     changeProduct(product, delta) devolve a quantidade resultante
@@ -290,7 +293,7 @@ package "erp.core" {
 }
 
 
-  Purchase "1" -- "0..*" Order : orders
+  Purchase "1" -- "1..*" Order : orders
   Purchase "1" -- "0..*" PurchaseItem : purchase rows
   Purchase "0..*" --> "1" Client : client
   Purchase "0..*" -- "1" Company : company
@@ -332,6 +335,9 @@ package "erp.core" {
 
   ' BuyStrategy is external to the domain model delivered here.
   class BuyStrategy <<external>>
+  Basket "0..*" --> "1" BuyStrategy : selected strategy
+  Erp "1" --> "1..*" BuyStrategy : registered strategies
+  Erp "0..*" --> "1" BuyStrategy : default strategy
 
   ' -------------------- Transporte e serviços --------------------
   class TransportModality {
@@ -463,11 +469,9 @@ package "erp.core" {
   Erp "1" --> "0..*" Purchase
   Erp "1" --> "0..*" TransportModality
   Erp "1" --> "0..*" AdditionalService
-  Erp "1" --> "1..*" BuyStrategy
   Erp "1" --> "0..*" ProductSearchCriterion
   Erp "1" --> "1" TimeManager
   Erp "1" --> "1" ChangeTracker
-  Erp "0..*" --> "1" BuyStrategy : default strategy
 
   note right of Erp
     Atribui IDs incrementais a Company, Product e Purchase.

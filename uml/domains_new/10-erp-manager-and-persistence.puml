@@ -69,5 +69,8 @@ note right of ErpManager
   owns the file association and serialized save/load lifecycle.
   importFile delegates the domain import operation to Erp and
   translates import errors for the application layer.
+  Its public operations cover the main command families: file and date
+  management, companies, products and search, clients, and purchases.
+  Basket-specific commands operate on the Basket obtained from this facade.
 end note
 @enduml
