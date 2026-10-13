@@ -10,7 +10,6 @@ class Purchase {
   + calculateProductsTotal(): double
   + calculateOrdersCost(): double
   + calculateTotalPrice(): double
-  ~ createOrder(transport: TransportModality, items: Collection<PurchaseItem>, services: List<AdditionalService>): Order
 }
 class PurchaseItem {
   - _amount: int <<final>>
@@ -18,9 +17,9 @@ class PurchaseItem {
   + calculateTotalPrice(): double
 }
 class Order {
-  + calculateBaseDeliveryTime(): int
-  + calculateDeliveryTime(): int
-  + calculateDeliveryDate(): int
+  + getBaseDeliveryTime(): int
+  + getDeliveryTime(): int
+  + getDeliveryDate(): int
   + calculateItemsValue(): double
   + calculateProcessingCost(): int
   + calculateTotalCost(): double

@@ -15,12 +15,6 @@ class Client {
 class Basket {
   + calculateTotalPrice(): double
   + canBePurchased(): boolean
-  + getClient(): Client
-  + getCompany(): Company
-  + getStrategy(): BuyStrategy
-  + getTransportModality(): TransportModality
-  + getServices(): List<AdditionalService>
-  + getItems(): Collection<BasketItem>
   + getAmount(product: Product): int
   + changeProduct(product: Product, delta: int): int
   + setStrategy(strategy: BuyStrategy)
@@ -56,4 +50,8 @@ Client "0..*" --> "1" ChangeTracker : signals changes
 Company "0..*" --> "0..*" Client : clients that have interacted
 Erp "1" --> "0..*" Client
 Purchase "0..*" --> "1" Client : client
+
+note right of Basket
+  There is at most one Basket for each (Client, Company) pair.
+end note
 @enduml

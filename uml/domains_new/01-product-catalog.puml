@@ -26,6 +26,7 @@ interface CountryOriginProvider {
 class ImportedProduct {
   - _country: String <<final>>
   - _tariff: double <<final>>
+  - _internationalDeliveryTime: int <<final>>
   + calculateRecommendedPrice(): double
 }
 
@@ -39,8 +40,8 @@ NationalProduct "0..*" --> "1" Erp : queries global stock
 Erp "1" --> "0..*" Product
 
 note right of ImportedProduct
-  International delivery time uses Product.baseDeliveryTime.
-  ImportedProduct introduces no second deadline field; its registry
-  operation receives the inherited base delivery time.
+  internationalDeliveryTime is specific to ImportedProduct and is
+  distinct from the inherited baseDeliveryTime. Its registration
+  parameter is shown in the ERP facade domain.
 end note
 @enduml

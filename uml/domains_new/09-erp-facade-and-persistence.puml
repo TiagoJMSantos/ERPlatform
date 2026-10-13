@@ -22,7 +22,7 @@ class ErpManager {
   + getCompanyProducts(companyId: int): Collection<InventoryItemDetails>
   + getCompanyClients(companyId: int): Collection<Client>
   + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
-  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, internationalDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
   + getProduct(id: int): Product
   + getProducts(): Collection<Product>
   + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
@@ -50,7 +50,7 @@ class Erp {
   + registerCompany(name: String): Company
   + registerClient(email: String, name: String): Client
   + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
-  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, internationalDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
   + registerCategory(name: String): Category
   + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
   + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
@@ -68,7 +68,6 @@ class Erp {
   + getAdditionalService(id: String): AdditionalService
   + getBuyStrategy(name: String): BuyStrategy
   + getSearchCriterion(name: String): ProductSearchCriterion
-  + getDefaultBuyStrategy(): BuyStrategy
   + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
   + getCurrentDate(): int
   + advanceDate(days: int)
@@ -111,6 +110,7 @@ Erp "1" --> "0..*" Purchase
 Erp "1" --> "0..*" TransportModality
 Erp "1" --> "0..*" AdditionalService
 Erp "1" --> "1..*" BuyStrategy
+Erp "0..*" --> "1" BuyStrategy : default strategy
 Erp "1" --> "0..*" ProductSearchCriterion
 Erp "1" --> "1" TimeManager
 Erp "1" --> "1" ChangeTracker
