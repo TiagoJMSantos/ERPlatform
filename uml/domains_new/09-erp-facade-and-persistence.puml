@@ -1,0 +1,65 @@
+@startuml Erp-Facade-Persistence
+title ERP Facade and Persistence Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class ErpManager {
+  - _filename: String
+  + save()
+  + saveAs(filename: String)
+  + load(filename: String)
+  + importFile(filename: String)
+}
+class Erp {
+  - _nextCompanyId: int
+  - _nextProductId: int
+  - _nextPurchaseId: int
+  + importFile(filename: String)
+  + registerCompany(name: String): Company
+  + registerClient(email: String, name: String): Client
+  + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+  + registerCategory(name: String): Category
+  + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+  + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+  + addSearchCriterion(criterion: ProductSearchCriterion)
+  + createPurchase(client: Client, company: Company): Purchase
+  + registerPurchase(purchase: Purchase)
+  + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+  + advanceDate(days: int)
+  + calculateTotalGlobalAmount(product: Product): int
+  + markSaved()
+}
+class Company <<external>>
+class Client <<external>>
+class Product <<external>>
+class Category <<external>>
+class NationalProduct <<external>>
+class ImportedProduct <<external>>
+class Purchase <<external>>
+class TransportModality <<external>>
+class AdditionalService <<external>>
+interface ProductSearchCriterion <<external>>
+class TimeManager <<external>>
+class ChangeTracker <<external>>
+
+ErpManager "1" --> "1" Erp : manages (_erp)
+Erp "1" *--> "0..*" Company
+Erp "1" *--> "0..*" Client
+Erp "1" *--> "0..*" Product
+Erp "1" *--> "0..*" Category
+Erp "1" *--> "0..*" Purchase
+Erp "1" *--> "0..*" TransportModality
+Erp "1" *--> "0..*" AdditionalService
+Erp "1" *--> "0..*" ProductSearchCriterion
+Erp "1" *--> "1" TimeManager
+Erp "1" *--> "1" ChangeTracker
+
+note bottom of Erp
+  This file owns the complete Erp and ErpManager definitions.
+  Other domain files repeat only cross-domain types as <<external>>;
+  the original cross-domain associations are kept in the domain where
+  they are most relevant, with the Erp registry associations retained here.
+end note
+@enduml

@@ -1,0 +1,29 @@
+@startuml Product-Search
+title Product Search Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+interface ProductSearchCriterion {
+  + matches(product: Product, term: String): boolean
+}
+class NameSearchCriterion {
+  + matches(product: Product, term: String): boolean
+}
+class CategorySearchCriterion {
+  + matches(product: Product, term: String): boolean
+}
+class OriginSearchCriterion {
+  + matches(product: Product, term: String): boolean
+}
+class Product <<external>>
+interface CountryOriginProvider <<external>>
+class Erp <<external>>
+
+ProductSearchCriterion <|.. NameSearchCriterion
+ProductSearchCriterion <|.. CategorySearchCriterion
+ProductSearchCriterion <|.. OriginSearchCriterion
+ProductSearchCriterion ..> Product : evaluates
+OriginSearchCriterion ..> CountryOriginProvider : queries origin
+Erp "1" *--> "0..*" ProductSearchCriterion
+@enduml

@@ -1,0 +1,23 @@
+@startuml Change-Tracking
+title Change Tracking Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class ChangeTracker {
+  - _changed: boolean
+  + markChanged()
+  + markSaved()
+}
+class Company <<external>>
+class Client <<external>>
+class Basket <<external>>
+class TimeManager <<external>>
+class Erp <<external>>
+
+Company "0..*" --> "1" ChangeTracker : signals changes
+Client "0..*" --> "1" ChangeTracker : signals changes
+Basket "0..*" --> "1" ChangeTracker : signals changes
+TimeManager "0..*" --> "1" ChangeTracker : signals changes
+Erp "1" *--> "1" ChangeTracker
+@enduml

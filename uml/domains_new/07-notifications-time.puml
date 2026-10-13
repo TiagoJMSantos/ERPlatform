@@ -1,0 +1,30 @@
+@startuml Notifications-Time
+title Notifications and Time Management Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+enum NotificationType {
+  ENTREGA_AMANHA
+  ENTREGUE
+}
+class Notification {
+}
+class TimeManager {
+  - _currentDate: int
+  + advanceDate(days: int)
+  + registerOrders(orders: Collection<Order>)
+  - checkOrders()
+}
+class Order <<external>>
+class Client <<external>>
+class ChangeTracker <<external>>
+class Erp <<external>>
+
+Notification "0..*" --> "1" Order : order
+Notification "0..*" --> "1" NotificationType : type
+TimeManager "0..1" --> "0..*" Order : pending orders
+Client "1" *--> "0..*" Notification : unsent notifications
+TimeManager "0..*" --> "1" ChangeTracker : signals changes
+Erp "1" *--> "1" TimeManager
+@enduml

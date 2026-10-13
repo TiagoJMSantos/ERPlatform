@@ -1,0 +1,46 @@
+@startuml Purchasing-Orders
+title Purchasing and Orders Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Purchase {
+  - _id: int <<final>>
+  - _date: int <<final>>
+  + calculateProductsTotal(): double
+  + calculateOrdersCost(): double
+  + calculateTotalPrice(): double
+  ~ createOrder(transport: TransportModality, items: Collection<PurchaseItem>, services: List<AdditionalService>): Order
+}
+class PurchaseItem {
+  - _amount: int <<final>>
+  - _unitPrice: double <<final>>
+  + calculateTotalPrice(): double
+}
+class Order {
+  + calculateBaseDeliveryTime(): int
+  + calculateDeliveryTime(): int
+  + calculateDeliveryDate(): int
+  + calculateItemsValue(): double
+  + calculateProcessingCost(): int
+  + calculateTotalCost(): double
+  + hasOrderArrived(currentDate: int): boolean
+  + arrivesTomorrow(currentDate: int): boolean
+}
+class Client <<external>>
+class Company <<external>>
+class Product <<external>>
+class TransportModality <<external>>
+class AdditionalService <<external>>
+class Erp <<external>>
+
+Purchase "1" *-- "1..*" Order : orders
+Purchase "1" *-- "1..*" PurchaseItem : purchase rows
+Purchase "0..*" --> "1" Client : client
+Purchase "0..*" -- "1" Company : company
+PurchaseItem "0..*" --> "1" Product : product
+Order "1" --> "1..*" PurchaseItem : order rows
+Order "0..*" --> "1" TransportModality : selected transport modality
+Order "0..*" --> "0..*" AdditionalService : extra services
+Erp "1" *--> "0..*" Purchase
+@enduml
