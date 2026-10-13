@@ -9,6 +9,50 @@ skinparam packageStyle rectangle
 ' ============================================================
 package "erp.core" {
 
+  ' -------------------- Fachada de aplicação e persistência --------------------
+  class ErpManager {
+    - erp: Erp
+    - filename: String
+    + save(): void
+    + saveAs(filename: String): void
+    + load(filename: String): void
+    + importFile(filename: String): void
+    + getCurrentDate(): int
+    + advanceDate(days: int): void
+    + registerCompany(name: String): Company
+    + registerCategory(name: String): Category
+    + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+    + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+    + getCompany(id: int): Company
+    + getCompanies(): Collection<Company>
+    + changeProductInventory(companyId: int, productId: int, stockDelta: int, newPriceMultiplier: double): void
+    + getCompanyProducts(companyId: int): Collection<InventoryItemDetails>
+    + getCompanyClients(companyId: int): Collection<Client>
+    + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+    + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+    + getProduct(id: int): Product
+    + getProducts(): Collection<Product>
+    + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+    + addBuyStrategy(strategy: BuyStrategy): void
+    + addSearchCriterion(criterion: ProductSearchCriterion): void
+    + registerClient(email: String, name: String): Client
+    + getClient(email: String): Client
+    + getClients(): Collection<Client>
+    + consumeClientNotifications(email: String): List<Notification>
+    + getBasket(email: String, companyId: int): Basket
+    + createPurchase(email: String, companyId: int): Purchase
+    + registerPurchase(purchase: Purchase): void
+    + getPurchase(id: int): Purchase
+    + getPurchases(): Collection<Purchase>
+    + getCategories(): Collection<Category>
+    + getTransportModalities(): Collection<TransportModality>
+    + getAdditionalServices(): Collection<AdditionalService>
+    + getBuyStrategies(): Collection<BuyStrategy>
+    + getSearchCriteria(): Collection<ProductSearchCriterion>
+  }
+
+  ErpManager "1" --> "1" Erp : manages current ERP
+
   ' -------------------- Catálogo e proveniência --------------------
   class Category {
     - name: String {readOnly}
@@ -54,11 +98,18 @@ package "erp.core" {
     + getTariff(): double
   }
 
+  note right of ImportedProduct
+    International delivery time is represented by the inherited
+    Product.baseDeliveryTime attribute. No second deadline field is
+    introduced in ImportedProduct; registerImportedProduct receives
+    the same baseDeliveryTime parameter as registerNationalProduct.
+  end note
+
   Product <|-- NationalProduct
   Product <|-- ImportedProduct
   CountryOriginProvider <|.. ImportedProduct
-  Product "0..*" --> "1" Category : categoria
-  NationalProduct "0..*" --> "1" Erp : consulta stock global
+  Product "0..*" --> "1" Category : category
+  NationalProduct "0..*" --> "1" Erp : queries global stock
 
   note right of Product
     O preço recomendado é polimórfico.
@@ -105,7 +156,8 @@ package "erp.core" {
   ProductSearchCriterion <|.. NameSearchCriterion
   ProductSearchCriterion <|.. CategorySearchCriterion
   ProductSearchCriterion <|.. OriginSearchCriterion
-  OriginSearchCriterion ..> CountryOriginProvider : consulta origem
+  ProductSearchCriterion ..> Product : evaluates
+  OriginSearchCriterion ..> CountryOriginProvider : queries origin
 
   note right of ProductSearchCriterion
     Critérios sem estado, registados no Erp (NOME, CATEGORIA, ORIGEM):
@@ -146,9 +198,9 @@ package "erp.core" {
     ~ setPriceMultiplier(multiplier: double): void
   }
 
-  Company "1" *--> "0..*" InventoryItemDetails : inventário
-  InventoryItemDetails "0..*" --> "1" Product : produto
-  Company "0..*" --> "0..*" Client : clientes que interagiram
+  Company "1" --> "0..*" InventoryItemDetails : inventory
+  InventoryItemDetails "0..*" --> "1" Product : product
+  Company "0..*" --> "0..*" Client : clients that have interacted
 
   note right of Company
     changeProductDetails soma stockDelta ao inventário e substitui o fator.
@@ -172,14 +224,11 @@ package "erp.core" {
     - email: String {readOnly}
     - name: String {readOnly}
     - moneySpent: double
-    ~ Client(email: String, name: String, mechanism: NotificationMechanism, tracker: ChangeTracker)
+    ~ Client(email: String, name: String, tracker: ChangeTracker)
     + getEmail(): String
     + getName(): String
     + getMoneySpent(): double
-    + notify(notification: Notification): void
     + consumeNotifications(): List<Notification>
-    + getNotificationMechanism(): NotificationMechanism
-    + setNotificationMechanism(mechanism: NotificationMechanism): void
     + addNotification(notification: Notification): void
     ~ addMoneySpent(amount: double): void
   }
@@ -211,13 +260,13 @@ package "erp.core" {
     ~ addAmount(delta: int): void
   }
 
-  Client "1" *-- "0..*" Basket : cabazes
-  Basket "1" *--> "0..*" BasketItem : linhas
-  BasketItem "0..*" --> "1" Product : produto
-  Basket "0..*" --> "1" Company : empresa
-  Basket "0..*" --> "1" BuyStrategy : estratégia
-  Basket "0..*" --> "0..1" TransportModality : modalidade seleccionada
-  Basket "0..*" --> "0..*" AdditionalService : serviços (por ordem de adição, repetíveis)
+  Client "1" -- "0..*" Basket : baskets
+  Basket "1" --> "0..*" BasketItem : rows
+  BasketItem "0..*" --> "1" Product : product
+  Basket "0..*" --> "1" Company : company
+  Basket "0..*" --> "1" BuyStrategy : selected strategy
+  Basket "0..*" --> "0..1" TransportModality : selected transport modality
+  Basket "0..*" --> "0..*" AdditionalService : extra services (ordered and repeatable)
 
   note right of Basket
     Existe no máximo um cabaz por par (Client, Company).
@@ -286,14 +335,14 @@ package "erp.core" {
 }
 
 
-  Purchase "1" *-- "0..*" Order : encomendas
-  Purchase "1" *-- "0..*" PurchaseItem : linhas da compra
-  Purchase "0..*" --> "1" Client : cliente
-  Purchase "0..*" -- "1" Company : empresa
-  PurchaseItem "0..*" --> "1" Product : produto
-  Order "1" --> "1..*" PurchaseItem : linhas incluídas
-  Order "0..*" --> "1" TransportModality : modalidade
-  Order "0..*" --> "0..*" AdditionalService : serviços
+  Purchase "1" -- "0..*" Order : orders
+  Purchase "1" -- "0..*" PurchaseItem : purchase rows
+  Purchase "0..*" --> "1" Client : client
+  Purchase "0..*" -- "1" Company : company
+  PurchaseItem "0..*" --> "1" Product : product
+  Order "1" --> "1..*" PurchaseItem : order rows
+  Order "0..*" --> "1" TransportModality : selected transport modality
+  Order "0..*" --> "0..*" AdditionalService : extra services
 
   note right of Purchase
     Uma compra válida e registada tem pelo menos uma encomenda
@@ -338,28 +387,13 @@ package "erp.core" {
   abstract class BuyStrategy {
     - name: String {readOnly}
     # BuyStrategy(name: String)
-    {abstract} + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
     + getName(): String
   }
 
-  class SingleBuyStrategy {
-    + SingleBuyStrategy()
-    + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
-  }
-
-  class BuyByDateStrategy {
-    + BuyByDateStrategy()
-    + splitItems(items: List<PurchaseItem>): List<List<PurchaseItem>>
-  }
-
-  BuyStrategy <|-- SingleBuyStrategy
-  BuyStrategy <|-- BuyByDateStrategy
-
-  note right of BuyByDateStrategy
-    Calcula a média dos prazos base das linhas.
-    As linhas com prazo <= média formam uma encomenda;
-    cada linha com prazo > média forma uma encomenda própria.
-    Novas estratégias especializam BuyStrategy.
+  note right of BuyStrategy
+    BuyStrategy is part of the Basket and Erp contracts.
+    The concrete algorithm for splitting a purchase into orders
+    is outside the scope of this delivery.
   end note
 
   ' -------------------- Transporte e serviços --------------------
@@ -406,20 +440,10 @@ package "erp.core" {
     + getOrder(): Order
   }
 
-  Notification "0..*" --> "1" Order : encomenda
+  Notification "0..*" --> "1" Order : order
 
-  interface NotificationMechanism {
-    + notify(client: Client, notification: Notification): void
-  }
-
-  class DefaultNotificationMechanism {
-    + notify(client: Client, notification: Notification): void
-  }
-
-  NotificationMechanism <|.. DefaultNotificationMechanism
-  Client "1" *--> "0..*" Notification : notificações por consumir
-  Client "0..*" --> "1" NotificationMechanism : mecanismo
-  Notification "0..*" --> "1" NotificationType : tipo
+  Client "1" --> "0..*" Notification : unsent notifications
+  Notification "0..*" --> "1" NotificationType : type
 
   class TimeManager {
     - currentDate: int
@@ -430,28 +454,15 @@ package "erp.core" {
     - checkOrders(): void
   }
 
-  TimeManager "0..1" --> "0..*" Order : encomendas pendentes
-  TimeManager ..> Notification : cria
-  TimeManager ..> Client : notifica
+  TimeManager "0..1" --> "0..*" Order : pending orders
 
   note right of TimeManager
     A data inicial é 1.
     Se days <= 0, advanceDate não tem efeito; caso contrário,
     avança um dia de cada vez e verifica as encomendas em cada dia.
-    Se a data actual >= data prevista emite ENTREGUE uma vez e deixa
-    de acompanhar a encomenda; senão, se chega amanhã,
-    emite ENTREGA_AMANHA.
     Apenas referencia encomendas pendentes; não as possui.
-    As notificações seguem a ordem dos acontecimentos.
-    O texto de apresentação é produzido em erp.app, não aqui.
-  end note
-
-  note right of DefaultNotificationMechanism
-    O mecanismo por omissão guarda a notificação no próprio Client
-    (addNotification). consumeNotifications devolve-as pela ordem
-    de emissão e consome-as uma única vez.
-    Novos mecanismos implementam NotificationMechanism; Client e
-    TimeManager não dependem das implementações concretas.
+    O mecanismo de envio e a apresentação das notificações estão
+    fora do âmbito desta entrega.
   end note
 
   ' -------------------- Deteção de alterações --------------------
@@ -462,10 +473,10 @@ package "erp.core" {
     + markSaved(): void
   }
 
-  Company "0..*" --> "1" ChangeTracker : sinaliza alterações
-  Client "0..*" --> "1" ChangeTracker : sinaliza alterações
-  Basket "0..*" --> "1" ChangeTracker : sinaliza alterações
-  TimeManager "0..*" --> "1" ChangeTracker : sinaliza alterações
+  Company "0..*" --> "1" ChangeTracker : signals changes
+  Client "0..*" --> "1" ChangeTracker : signals changes
+  Basket "0..*" --> "1" ChangeTracker : signals changes
+  TimeManager "0..*" --> "1" ChangeTracker : signals changes
 
   note right of ChangeTracker
     Partilhado por todas as entidades que se alteram fora do Erp,
@@ -518,19 +529,18 @@ package "erp.core" {
     + getPurchases(): Collection<Purchase>
   }
 
-  Erp "1" *--> "0..*" Company
-  Erp "1" *--> "0..*" Client
-  Erp "1" *--> "0..*" Product
-  Erp "1" *--> "0..*" Category
-  Erp "1" *--> "0..*" Purchase
-  Erp "1" *--> "0..*" TransportModality
-  Erp "1" *--> "0..*" AdditionalService
-  Erp "1" *--> "1..*" BuyStrategy
-  Erp "1" *--> "0..*" ProductSearchCriterion
-  Erp "1" *--> "1" TimeManager
-  Erp "1" *--> "1" ChangeTracker
-  Erp "0..*" --> "1" NotificationMechanism : mecanismo por omissão
-  Erp "0..*" --> "1" BuyStrategy : estratégia por omissão
+  Erp "1" --> "0..*" Company
+  Erp "1" --> "0..*" Client
+  Erp "1" --> "0..*" Product
+  Erp "1" --> "0..*" Category
+  Erp "1" --> "0..*" Purchase
+  Erp "1" --> "0..*" TransportModality
+  Erp "1" --> "0..*" AdditionalService
+  Erp "1" --> "1..*" BuyStrategy
+  Erp "1" --> "0..*" ProductSearchCriterion
+  Erp "1" --> "1" TimeManager
+  Erp "1" --> "1" ChangeTracker
+  Erp "0..*" --> "1" BuyStrategy : default strategy
 
   note right of Erp
     Atribui IDs incrementais a Company, Product e Purchase.

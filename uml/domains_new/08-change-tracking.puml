@@ -7,6 +7,7 @@ skinparam packageStyle rectangle
 class ChangeTracker {
   - _changed: boolean
   + markChanged()
+  + hasChanged(): boolean
   + markSaved()
 }
 class Company <<external>>

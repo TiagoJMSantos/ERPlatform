@@ -15,7 +15,16 @@ class Client {
 class Basket {
   + calculateTotalPrice(): double
   + canBePurchased(): boolean
+  + getClient(): Client
+  + getCompany(): Company
+  + getStrategy(): BuyStrategy
+  + getTransportModality(): TransportModality
+  + getServices(): List<AdditionalService>
+  + getItems(): Collection<BasketItem>
+  + getAmount(product: Product): int
   + changeProduct(product: Product, delta: int): int
+  + setStrategy(strategy: BuyStrategy)
+  + setTransportModality(modality: TransportModality)
   + addService(service: AdditionalService)
   + clear()
   + purchaseBasket(erp: Erp): Purchase
@@ -28,6 +37,7 @@ class Product <<external>>
 class Company <<external>>
 class TransportModality <<external>>
 class AdditionalService <<external>>
+class BuyStrategy <<external>>
 class Purchase <<external>>
 class Erp <<external>>
 class Notification <<external>>
@@ -37,6 +47,7 @@ Client "1" -- "0..*" Basket : baskets
 Basket "1" --> "0..*" BasketItem : basket rows
 BasketItem "0..*" --> "1" Product : product
 Basket "0..*" --> "1" Company : company
+Basket "0..*" --> "1" BuyStrategy : selected strategy
 Basket "0..*" --> "0..1" TransportModality : selected transport modality
 Basket "0..*" --> "0..*" AdditionalService : extra services
 Client "1" --> "0..*" Notification : unsent notifications

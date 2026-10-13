@@ -5,15 +5,19 @@ skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
 interface ProductSearchCriterion {
+  + getName(): String
   + matches(product: Product, term: String): boolean
 }
 class NameSearchCriterion {
+  + getName(): String
   + matches(product: Product, term: String): boolean
 }
 class CategorySearchCriterion {
+  + getName(): String
   + matches(product: Product, term: String): boolean
 }
 class OriginSearchCriterion {
+  + getName(): String
   + matches(product: Product, term: String): boolean
 }
 class Product <<external>>

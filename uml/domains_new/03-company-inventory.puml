@@ -10,6 +10,10 @@ class Company {
   + changeProductDetails(product: Product, stockDelta: int, newPriceMultiplier: double)
   + supplies(product: Product): boolean
   + calculateFinalPrice(product: Product): double
+  + getInventoryDetails(): Collection<InventoryItemDetails>
+  + getInventoryDetail(product: Product): InventoryItemDetails
+  + getClients(): Collection<Client>
+  + getPurchases(): Collection<Purchase>
   ~ decreaseStock(product: Product, amount: int)
   ~ addClient(client: Client)
   ~ addPurchase(purchase: Purchase)

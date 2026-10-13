@@ -34,8 +34,8 @@ class TransportModality <<external>>
 class AdditionalService <<external>>
 class Erp <<external>>
 
-Purchase "1" -- "1..*" Order : orders
-Purchase "1" -- "1..*" PurchaseItem : purchase rows
+Purchase "1" -- "0..*" Order : orders
+Purchase "1" -- "0..*" PurchaseItem : purchase rows
 Purchase "0..*" --> "1" Client : client
 Purchase "0..*" -- "1" Company : company
 PurchaseItem "0..*" --> "1" Product : product
@@ -43,4 +43,10 @@ Order "1" --> "1..*" PurchaseItem : order rows
 Order "0..*" --> "1" TransportModality : selected transport modality
 Order "0..*" --> "0..*" AdditionalService : extra services
 Erp "1" --> "0..*" Purchase
+
+note right of Purchase
+  A Purchase may exist temporarily without orders or purchase rows.
+  A registered Purchase must contain at least one Order, and each
+  Order must contain at least one PurchaseItem.
+end note
 @enduml

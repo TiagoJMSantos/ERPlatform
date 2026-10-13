@@ -37,4 +37,10 @@ CountryOriginProvider <|.. ImportedProduct
 Product "0..*" --> "1" Category : category
 NationalProduct "0..*" --> "1" Erp : queries global stock
 Erp "1" --> "0..*" Product
+
+note right of ImportedProduct
+  International delivery time uses Product.baseDeliveryTime.
+  ImportedProduct introduces no second deadline field; its registry
+  operation receives the inherited base delivery time.
+end note
 @enduml

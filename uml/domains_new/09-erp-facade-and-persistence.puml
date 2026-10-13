@@ -5,11 +5,44 @@ skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
 class ErpManager {
+  - _erp: Erp
   - _filename: String
   + save()
   + saveAs(filename: String)
   + load(filename: String)
   + importFile(filename: String)
+  + getCurrentDate(): int
+  + advanceDate(days: int)
+  + registerCompany(name: String): Company
+  + registerCategory(name: String): Category
+  + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+  + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+  + getCompany(id: int): Company
+  + getCompanies(): Collection<Company>
+  + changeProductInventory(companyId: int, productId: int, stockDelta: int, newPriceMultiplier: double)
+  + getCompanyProducts(companyId: int): Collection<InventoryItemDetails>
+  + getCompanyClients(companyId: int): Collection<Client>
+  + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+  + getProduct(id: int): Product
+  + getProducts(): Collection<Product>
+  + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+  + addBuyStrategy(strategy: BuyStrategy)
+  + addSearchCriterion(criterion: ProductSearchCriterion)
+  + registerClient(email: String, name: String): Client
+  + getClient(email: String): Client
+  + getClients(): Collection<Client>
+  + consumeClientNotifications(email: String): List<Notification>
+  + getBasket(email: String, companyId: int): Basket
+  + createPurchase(email: String, companyId: int): Purchase
+  + registerPurchase(purchase: Purchase): void
+  + getPurchase(id: int): Purchase
+  + getPurchases(): Collection<Purchase>
+  + getCategories(): Collection<Category>
+  + getTransportModalities(): Collection<TransportModality>
+  + getAdditionalServices(): Collection<AdditionalService>
+  + getBuyStrategies(): Collection<BuyStrategy>
+  + getSearchCriteria(): Collection<ProductSearchCriterion>
 }
 class Erp {
   - _nextCompanyId: int
@@ -23,13 +56,36 @@ class Erp {
   + registerCategory(name: String): Category
   + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
   + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+  + addBuyStrategy(strategy: BuyStrategy)
   + addSearchCriterion(criterion: ProductSearchCriterion)
   + createPurchase(client: Client, company: Company): Purchase
   + registerPurchase(purchase: Purchase)
+  + getBasket(client: Client, company: Company): Basket
+  + getProduct(id: int): Product
+  + getCompany(id: int): Company
+  + getClient(email: String): Client
+  + getPurchase(id: int): Purchase
+  + getCategory(name: String): Category
+  + getTransportModality(name: String): TransportModality
+  + getAdditionalService(id: String): AdditionalService
+  + getBuyStrategy(name: String): BuyStrategy
+  + getSearchCriterion(name: String): ProductSearchCriterion
+  + getDefaultBuyStrategy(): BuyStrategy
   + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+  + getCurrentDate(): int
   + advanceDate(days: int)
   + calculateTotalGlobalAmount(product: Product): int
+  + hasChanged(): boolean
   + markSaved()
+  + getCategories(): Collection<Category>
+  + getTransportModalities(): Collection<TransportModality>
+  + getAdditionalServices(): Collection<AdditionalService>
+  + getBuyStrategies(): Collection<BuyStrategy>
+  + getSearchCriteria(): Collection<ProductSearchCriterion>
+  + getCompanies(): Collection<Company>
+  + getClients(): Collection<Client>
+  + getProducts(): Collection<Product>
+  + getPurchases(): Collection<Purchase>
 }
 class Company <<external>>
 class Client <<external>>
@@ -40,7 +96,11 @@ class ImportedProduct <<external>>
 class Purchase <<external>>
 class TransportModality <<external>>
 class AdditionalService <<external>>
+class Basket <<external>>
+class BuyStrategy <<external>>
 interface ProductSearchCriterion <<external>>
+class Notification <<external>>
+class InventoryItemDetails <<external>>
 class TimeManager <<external>>
 class ChangeTracker <<external>>
 
@@ -52,6 +112,7 @@ Erp "1" --> "0..*" Category
 Erp "1" --> "0..*" Purchase
 Erp "1" --> "0..*" TransportModality
 Erp "1" --> "0..*" AdditionalService
+Erp "1" --> "1..*" BuyStrategy
 Erp "1" --> "0..*" ProductSearchCriterion
 Erp "1" --> "1" TimeManager
 Erp "1" --> "1" ChangeTracker
@@ -61,5 +122,13 @@ note bottom of Erp
   Other domain files repeat only cross-domain types as <<external>>;
   the original cross-domain associations are kept in the domain where
   they are most relevant, with the Erp registry associations retained here.
+end note
+
+note right of ErpManager
+  ErpManager is the application-facing facade. It resolves user-level
+  identifiers, delegates domain operations to Erp, and owns the current
+  file association and serialized save/load lifecycle.
+  Erp owns importFile as the domain import operation; ErpManager's
+  importFile only delegates it and translates errors for the application.
 end note
 @enduml

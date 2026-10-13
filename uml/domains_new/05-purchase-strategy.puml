@@ -1,0 +1,24 @@
+@startuml Purchase-Strategy
+title Purchase Strategy Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+abstract class BuyStrategy {
+  - _name: String
+  + getName(): String
+}
+
+class Basket <<external>>
+class Erp <<external>>
+
+Basket "0..*" --> "1" BuyStrategy : selected strategy
+Erp "1" --> "1..*" BuyStrategy : registered strategies
+Erp "0..*" --> "1" BuyStrategy : default strategy
+
+note right of BuyStrategy
+  The strategy is part of the Basket and Erp contracts.
+  The concrete algorithm for splitting a purchase into orders
+  is intentionally outside this delivery's scope.
+end note
+@enduml
