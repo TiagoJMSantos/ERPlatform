@@ -8,6 +8,7 @@ class Erp {
   - _nextCompanyId: int
   - _nextProductId: int
   - _nextPurchaseId: int
+  + importFile(filename: String)
   + registerCompany(name: String): Company
   + registerClient(email: String, name: String): Client
   + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
@@ -18,29 +19,10 @@ class Erp {
   + addSearchCriterion(criterion: ProductSearchCriterion)
   + createPurchase(client: Client, company: Company): Purchase
   + registerPurchase(purchase: Purchase)
-  + getBasket(client: Client, company: Company): Basket
-  + getProduct(id: int): Product
-  + getCompany(id: int): Company
-  + getClient(email: String): Client
-  + getPurchase(id: int): Purchase
-  + getCategory(name: String): Category
-  + getTransportModality(name: String): TransportModality
-  + getAdditionalService(id: String): AdditionalService
-  + getSearchCriterion(name: String): ProductSearchCriterion
   + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
-  + getCurrentDate(): int
   + advanceDate(days: int)
   + calculateTotalGlobalAmount(product: Product): int
-  + hasChanged(): boolean
   + markSaved()
-  + getCategories(): Collection<Category>
-  + getTransportModalities(): Collection<TransportModality>
-  + getAdditionalServices(): Collection<AdditionalService>
-  + getSearchCriteria(): Collection<ProductSearchCriterion>
-  + getCompanies(): Collection<Company>
-  + getClients(): Collection<Client>
-  + getProducts(): Collection<Product>
-  + getPurchases(): Collection<Purchase>
 }
 class Company <<external>>
 class Client <<external>>
@@ -51,10 +33,7 @@ class ImportedProduct <<external>>
 class Purchase <<external>>
 class TransportModality <<external>>
 class AdditionalService <<external>>
-class Basket <<external>>
 interface ProductSearchCriterion <<external>>
-class Notification <<external>>
-class InventoryItemDetails <<external>>
 class TimeManager <<external>>
 class ChangeTracker <<external>>
 
