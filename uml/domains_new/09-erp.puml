@@ -16,13 +16,35 @@ class Erp {
   + registerCategory(name: String): Category
   + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
   + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+  + addBuyStrategy(strategy: BuyStrategy): void
   + addSearchCriterion(criterion: ProductSearchCriterion): void
   + createPurchase(client: Client, company: Company): Purchase
   + registerPurchase(purchase: Purchase): void
+  + getBasket(client: Client, company: Company): Basket
+  + getProduct(id: int): Product
+  + getCompany(id: int): Company
+  + getClient(email: String): Client
+  + getPurchase(id: int): Purchase
+  + getCategory(name: String): Category
+  + getTransportModality(name: String): TransportModality
+  + getAdditionalService(id: String): AdditionalService
+  + getBuyStrategy(name: String): BuyStrategy
+  + getSearchCriterion(name: String): ProductSearchCriterion
   + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
   + advanceDate(days: int): void
+  + getCurrentDate(): int
+  + getTotalGlobalAmount(product: Product): int
   + hasChanged(): boolean
   + markSaved(): void
+  + getCategories(): Collection<Category>
+  + getTransportModalities(): Collection<TransportModality>
+  + getAdditionalServices(): Collection<AdditionalService>
+  + getBuyStrategies(): Collection<BuyStrategy>
+  + getSearchCriteria(): Collection<ProductSearchCriterion>
+  + getCompanies(): Collection<Company>
+  + getClients(): Collection<Client>
+  + getProducts(): Collection<Product>
+  + getPurchases(): Collection<Purchase>
 }
 class Company <<external>>
 class Client <<external>>
@@ -46,6 +68,8 @@ Erp "1" --> "0..*" Category
 Erp "1" --> "0..*" Purchase
 Erp "1" --> "0..*" TransportModality
 Erp "1" --> "0..*" AdditionalService
+Erp "1" --> "1..*" BuyStrategy : registered strategies
+Erp "0..*" --> "1" BuyStrategy : default strategy
 Erp "1" --> "0..*" ProductSearchCriterion
 Erp "1" --> "1" TimeManager
 Erp "1" --> "1" ChangeTracker

@@ -414,6 +414,7 @@ package "erp.core" {
     + registerCategory(name: String): Category
     + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
     + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+    + addBuyStrategy(strategy: BuyStrategy): void
     + addSearchCriterion(criterion: ProductSearchCriterion): void
     + createPurchase(client: Client, company: Company): Purchase
     + registerPurchase(purchase: Purchase): void

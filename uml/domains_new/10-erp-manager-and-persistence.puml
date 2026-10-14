@@ -25,6 +25,20 @@ class ErpManager {
   + consumeClientNotifications(email: String): List<Notification>
   + createPurchase(email: String, companyId: int): Purchase
   + registerPurchase(purchase: Purchase): void
+  + getCompany(id: int): Company
+  + getCompanies(): Collection<Company>
+  + getProduct(id: int): Product
+  + getProducts(): Collection<Product>
+  + getClient(email: String): Client
+  + getClients(): Collection<Client>
+  + getBasket(email: String, companyId: int): Basket
+  + getPurchase(id: int): Purchase
+  + getPurchases(): Collection<Purchase>
+  + getCategories(): Collection<Category>
+  + getTransportModalities(): Collection<TransportModality>
+  + getAdditionalServices(): Collection<AdditionalService>
+  + getBuyStrategies(): Collection<BuyStrategy>
+  + getSearchCriteria(): Collection<ProductSearchCriterion>
 }
 
 class Erp <<external>>
@@ -35,6 +49,7 @@ class Category <<external>>
 class NationalProduct <<external>>
 class ImportedProduct <<external>>
 class Purchase <<external>>
+class Basket <<external>>
 class TransportModality <<external>>
 class AdditionalService <<external>>
 class BuyStrategy <<external>>
@@ -46,7 +61,8 @@ note right of ErpManager
   ErpManager is the application-facing facade and manages the current
   Erp instance. It owns the file association and serialized save/load
   lifecycle, and exposes the command-facing operations used by the menus.
-  Simple getters and lookup methods are omitted from this diagram.
+  Query methods are included where they support commands that display
+  registered entities, baskets, purchases, or available domain options.
   importFile delegates the domain import operation to Erp and
   translates import errors for the application layer.
 end note
