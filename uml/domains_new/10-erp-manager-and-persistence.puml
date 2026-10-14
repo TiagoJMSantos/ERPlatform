@@ -25,6 +25,9 @@ class ErpManager {
   + consumeClientNotifications(email: String): List<Notification>
   + createPurchase(email: String, companyId: int): Purchase
   + registerPurchase(purchase: Purchase): void
+  + getCurrentDate(): int
+  + getCompanyProducts(companyId: int): Collection<InventoryItemDetails>
+  + getCompanyClients(companyId: int): Collection<Client>
   + getCompany(id: int): Company
   + getCompanies(): Collection<Company>
   + getProduct(id: int): Product
@@ -45,6 +48,7 @@ class Erp <<external>>
 class Company <<external>>
 class Client <<external>>
 class Product <<external>>
+class InventoryItemDetails <<external>>
 class Category <<external>>
 class NationalProduct <<external>>
 class ImportedProduct <<external>>
