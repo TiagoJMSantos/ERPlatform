@@ -11,11 +11,27 @@ package "erp.core" {
 
   ' -------------------- Fachada de aplicação e persistência --------------------
   class ErpManager {
+    - erp: Erp
     - filename: String
     + save(): void
     + saveAs(filename: String): void
     + load(filename: String): void
     + importFile(filename: String): void
+    + advanceDate(days: int): void
+    + registerCompany(name: String): Company
+    + registerCategory(name: String): Category
+    + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+    + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+    + changeProductInventory(companyId: int, productId: int, stockDelta: int, newPriceMultiplier: double): void
+    + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+    + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, internationalDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+    + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+    + addBuyStrategy(strategy: BuyStrategy): void
+    + addSearchCriterion(criterion: ProductSearchCriterion): void
+    + registerClient(email: String, name: String): Client
+    + consumeClientNotifications(email: String): List<Notification>
+    + createPurchase(email: String, companyId: int): Purchase
+    + registerPurchase(purchase: Purchase): void
   }
 
   ErpManager "1" --> "1" Erp : manages current ERP
@@ -391,7 +407,6 @@ package "erp.core" {
     - nextProductId: int
     - nextPurchaseId: int
     + Erp()
-    + importFile(filename: String): void
     + registerCompany(name: String): Company
     + registerClient(email: String, name: String): Client
     + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
@@ -402,10 +417,31 @@ package "erp.core" {
     + addSearchCriterion(criterion: ProductSearchCriterion): void
     + createPurchase(client: Client, company: Company): Purchase
     + registerPurchase(purchase: Purchase): void
+    + getBasket(client: Client, company: Company): Basket
+    + getProduct(id: int): Product
+    + getCompany(id: int): Company
+    + getClient(email: String): Client
+    + getPurchase(id: int): Purchase
+    + getCategory(name: String): Category
+    + getTransportModality(name: String): TransportModality
+    + getAdditionalService(id: String): AdditionalService
+    + getBuyStrategy(name: String): BuyStrategy
+    + getSearchCriterion(name: String): ProductSearchCriterion
     + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+    + getCurrentDate(): int
     + advanceDate(days: int): void
     + getTotalGlobalAmount(product: Product): int
+    + hasChanged(): boolean
     + markSaved(): void
+    + getCategories(): Collection<Category>
+    + getTransportModalities(): Collection<TransportModality>
+    + getAdditionalServices(): Collection<AdditionalService>
+    + getBuyStrategies(): Collection<BuyStrategy>
+    + getSearchCriteria(): Collection<ProductSearchCriterion>
+    + getCompanies(): Collection<Company>
+    + getClients(): Collection<Client>
+    + getProducts(): Collection<Product>
+    + getPurchases(): Collection<Purchase>
   }
 
   Erp "1" --> "0..*" Company

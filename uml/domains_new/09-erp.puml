@@ -8,7 +8,7 @@ class Erp {
   - _nextCompanyId: int
   - _nextProductId: int
   - _nextPurchaseId: int
-  + importFile(filename: String)
+  + Erp()
   + registerCompany(name: String): Company
   + registerClient(email: String, name: String): Client
   + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
@@ -16,13 +16,34 @@ class Erp {
   + registerCategory(name: String): Category
   + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
   + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
-  + addSearchCriterion(criterion: ProductSearchCriterion)
+  + addSearchCriterion(criterion: ProductSearchCriterion): void
   + createPurchase(client: Client, company: Company): Purchase
-  + registerPurchase(purchase: Purchase)
+  + registerPurchase(purchase: Purchase): void
+  + getBasket(client: Client, company: Company): Basket
+  + getProduct(id: int): Product
+  + getCompany(id: int): Company
+  + getClient(email: String): Client
+  + getPurchase(id: int): Purchase
+  + getCategory(name: String): Category
+  + getTransportModality(name: String): TransportModality
+  + getAdditionalService(id: String): AdditionalService
+  + getBuyStrategy(name: String): BuyStrategy
+  + getSearchCriterion(name: String): ProductSearchCriterion
   + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
-  + advanceDate(days: int)
-  + calculateTotalGlobalAmount(product: Product): int
-  + markSaved()
+  + getCurrentDate(): int
+  + advanceDate(days: int): void
+  + getTotalGlobalAmount(product: Product): int
+  + hasChanged(): boolean
+  + markSaved(): void
+  + getCategories(): Collection<Category>
+  + getTransportModalities(): Collection<TransportModality>
+  + getAdditionalServices(): Collection<AdditionalService>
+  + getBuyStrategies(): Collection<BuyStrategy>
+  + getSearchCriteria(): Collection<ProductSearchCriterion>
+  + getCompanies(): Collection<Company>
+  + getClients(): Collection<Client>
+  + getProducts(): Collection<Product>
+  + getPurchases(): Collection<Purchase>
 }
 class Company <<external>>
 class Client <<external>>
@@ -33,7 +54,9 @@ class ImportedProduct <<external>>
 class Purchase <<external>>
 class TransportModality <<external>>
 class AdditionalService <<external>>
+class BuyStrategy <<external>>
 interface ProductSearchCriterion <<external>>
+class Basket <<external>>
 class TimeManager <<external>>
 class ChangeTracker <<external>>
 
