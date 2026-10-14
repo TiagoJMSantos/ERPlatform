@@ -5,7 +5,6 @@ skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
 class ErpManager {
-  - _erp: Erp
   - _filename: String
   + save()
   + saveAs(filename: String)
