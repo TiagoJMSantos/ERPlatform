@@ -1,0 +1,47 @@
+@startuml Product-Catalog
+title Product Catalogue Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Category {
+  - _name: String <<final>>
+}
+
+abstract class Product {
+  - _id: int <<final>>
+  - _name: String <<final>>
+  - _basePrice: int <<final>>
+  - _baseDeliveryTime: int <<final>>
+  {abstract} + calculateRecommendedPrice(): double
+}
+
+class NationalProduct {
+  + calculateRecommendedPrice(): double
+}
+
+interface CountryOriginProvider {
+}
+
+class ImportedProduct {
+  - _country: String <<final>>
+  - _tariff: double <<final>>
+  - _internationalDeliveryTime: int <<final>>
+  + calculateRecommendedPrice(): double
+}
+
+class Erp <<external>>
+
+Product <|-- NationalProduct
+Product <|-- ImportedProduct
+CountryOriginProvider <|.. ImportedProduct
+Product "0..*" --> "1" Category : category
+NationalProduct "0..*" --> "1" Erp : queries global stock
+Erp "1" --> "0..*" Product
+
+note right of ImportedProduct
+  internationalDeliveryTime is specific to ImportedProduct and is
+  distinct from the inherited baseDeliveryTime. Its registration
+  parameter is shown in the ERP facade domain.
+end note
+@enduml

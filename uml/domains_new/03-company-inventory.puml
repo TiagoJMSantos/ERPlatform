@@ -1,0 +1,38 @@
+@startuml Company-Inventory
+title Company and Inventory Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Company {
+  - _id: int <<final>>
+  - _name: String <<final>>
+  + changeProductDetails(product: Product, stockDelta: int, newPriceMultiplier: double)
+  + supplies(product: Product): boolean
+  + calculateFinalPrice(product: Product): double
+  + getInventoryDetails(): Collection<InventoryItemDetails>
+  + getInventoryDetail(product: Product): InventoryItemDetails
+  + getClients(): Collection<Client>
+  + getPurchases(): Collection<Purchase>
+  ~ decreaseStock(product: Product, amount: int)
+  ~ addClient(client: Client)
+  ~ addPurchase(purchase: Purchase)
+}
+class InventoryItemDetails {
+  - _amount: int
+  - _priceMultiplier: double
+  ~ changeAmount(delta: int)
+}
+class Product <<external>>
+class Client <<external>>
+class Basket <<external>>
+class Purchase <<external>>
+class Erp <<external>>
+
+Company "1" --> "0..*" InventoryItemDetails : inventory
+InventoryItemDetails "0..*" --> "1" Product : product
+Company "0..*" --> "0..*" Client : clients that have interacted
+Basket "0..*" --> "1" Company : company
+Purchase "0..*" -- "1" Company : company
+Erp "1" --> "0..*" Company
+@enduml

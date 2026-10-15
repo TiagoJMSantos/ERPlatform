@@ -1,0 +1,73 @@
+@startuml Erp-Manager
+title ERP Manager and Persistence Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class ErpManager {
+  - _filename: String
+  + save()
+  + saveAs(filename: String)
+  + load(filename: String)
+  + importFile(filename: String)
+  + advanceDate(days: int)
+  + registerCompany(name: String): Company
+  + registerCategory(name: String): Category
+  + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+  + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+  + changeProductInventory(companyId: int, productId: int, stockDelta: int, newPriceMultiplier: double)
+  + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, internationalDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+  + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+  + addBuyStrategy(strategy: BuyStrategy)
+  + addSearchCriterion(criterion: ProductSearchCriterion)
+  + registerClient(email: String, name: String): Client
+  + consumeClientNotifications(email: String): List<Notification>
+  + createPurchase(email: String, companyId: int): Purchase
+  + registerPurchase(purchase: Purchase): void
+  + getCurrentDate(): int
+  + getCompanyProducts(companyId: int): Collection<InventoryItemDetails>
+  + getCompanyClients(companyId: int): Collection<Client>
+  + getCompany(id: int): Company
+  + getCompanies(): Collection<Company>
+  + getProduct(id: int): Product
+  + getProducts(): Collection<Product>
+  + getClient(email: String): Client
+  + getClients(): Collection<Client>
+  + getBasket(email: String, companyId: int): Basket
+  + getPurchase(id: int): Purchase
+  + getPurchases(): Collection<Purchase>
+  + getCategories(): Collection<Category>
+  + getTransportModalities(): Collection<TransportModality>
+  + getAdditionalServices(): Collection<AdditionalService>
+  + getBuyStrategies(): Collection<BuyStrategy>
+  + getSearchCriteria(): Collection<ProductSearchCriterion>
+}
+
+class Erp <<external>>
+class Company <<external>>
+class Client <<external>>
+class Product <<external>>
+class InventoryItemDetails <<external>>
+class Category <<external>>
+class NationalProduct <<external>>
+class ImportedProduct <<external>>
+class Purchase <<external>>
+class Basket <<external>>
+class TransportModality <<external>>
+class AdditionalService <<external>>
+class BuyStrategy <<external>>
+interface ProductSearchCriterion <<external>>
+class Notification <<external>>
+ErpManager "1" --> "1" Erp : manages current ERP
+
+note right of ErpManager
+  ErpManager is the application-facing facade and manages the current
+  Erp instance. It owns the file association and serialized save/load
+  lifecycle, and exposes the command-facing operations used by the menus.
+  Query methods are included where they support commands that display
+  registered entities, baskets, purchases, or available domain options.
+  importFile delegates the domain import operation to Erp and
+  translates import errors for the application layer.
+end note
+@enduml

@@ -1,0 +1,57 @@
+@startuml Client-Basket
+title Client and Basket Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Client {
+  - _email: String <<final>>
+  - _name: String <<final>>
+  - _moneySpent: double
+  + consumeNotifications(): List<Notification>
+  + addNotification(notification: Notification)
+  ~ addMoneySpent(amount: double)
+}
+class Basket {
+  + calculateTotalPrice(): double
+  + canBePurchased(): boolean
+  + getAmount(product: Product): int
+  + changeProduct(product: Product, delta: int): int
+  + setStrategy(strategy: BuyStrategy)
+  + setTransportModality(modality: TransportModality)
+  + addService(service: AdditionalService)
+  + clear()
+  + purchaseBasket(erp: Erp): Purchase
+}
+class BasketItem {
+  - _amount: int
+  ~ addAmount(delta: int)
+}
+class Product <<external>>
+class Company <<external>>
+class TransportModality <<external>>
+class AdditionalService <<external>>
+class BuyStrategy <<external>>
+class Purchase <<external>>
+class Erp <<external>>
+class Notification <<external>>
+class ChangeTracker <<external>>
+
+Client "1" -- "0..*" Basket : baskets
+Basket "1" --> "0..*" BasketItem : basket rows
+BasketItem "0..*" --> "1" Product : product
+Basket "0..*" --> "1" Company : company
+Basket "0..*" --> "0..1" TransportModality : selected transport modality
+Basket "0..*" --> "0..*" AdditionalService : extra services
+Client "1" --> "0..*" Notification : unsent notifications
+Basket "0..*" --> "1" ChangeTracker : signals changes
+Client "0..*" --> "1" ChangeTracker : signals changes
+Company "0..*" --> "0..*" Client : clients that have interacted
+Erp "1" --> "0..*" Client
+Purchase "0..*" --> "1" Client : client
+
+note right of Basket
+  {unique (Client, Company)}
+  There is at most one Basket for each client and company pair.
+end note
+@enduml

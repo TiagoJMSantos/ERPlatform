@@ -1,0 +1,63 @@
+@startuml Purchasing-Orders
+title Purchasing and Orders Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Purchase {
+  - _id: int <<final>>
+  - _date: int <<final>>
+  + calculateProductsTotal(): double
+  + calculateOrdersCost(): double
+  + calculateTotalPrice(): double
+}
+class PurchaseItem {
+  - _amount: int <<final>>
+  - _unitPrice: double <<final>>
+  + calculateTotalPrice(): double
+}
+class Order {
+  + getBaseDeliveryTime(): int
+  + getDeliveryTime(): int
+  + getDeliveryDate(): int
+  + calculateItemsValue(): double
+  + calculateProcessingCost(): int
+  + calculateTotalCost(): double
+  + hasOrderArrived(currentDate: int): boolean
+  + arrivesTomorrow(currentDate: int): boolean
+}
+class Client <<external>>
+class Company <<external>>
+class Product <<external>>
+class TransportModality <<external>>
+class AdditionalService <<external>>
+class Basket <<external>>
+class BuyStrategy <<external>>
+class Erp <<external>>
+
+Purchase "1" -- "1..*" Order : orders
+Purchase "1" -- "0..*" PurchaseItem : purchase rows
+Purchase "0..*" --> "1" Client : client
+Purchase "0..*" -- "1" Company : company
+PurchaseItem "0..*" --> "1" Product : product
+Order "1" --> "1..*" PurchaseItem : order rows
+Order "0..*" --> "1" TransportModality : selected transport modality
+Order "0..*" --> "0..*" AdditionalService : extra services
+Erp "1" --> "0..*" Purchase
+Basket "0..*" --> "1" BuyStrategy : selected strategy
+Erp "1" --> "1..*" BuyStrategy : registered strategies
+Erp "0..*" --> "1" BuyStrategy : default strategy
+
+note right of Purchase
+  A Purchase may exist temporarily without orders or purchase rows.
+  A registered Purchase must contain at least one Order, and each
+  Order must contain at least one PurchaseItem.
+  BuyStrategy is referenced here only as the configured strategy used
+  by a Basket and registered by Erp; its algorithm is outside this model.
+end note
+
+note right of Order
+  AdditionalService occurrences are ordered and repeatable. The same
+  configured service may therefore occur more than once in an Order.
+end note
+@enduml

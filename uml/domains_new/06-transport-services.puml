@@ -1,0 +1,27 @@
+@startuml Transport-Services
+title Transport and Additional Services Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class TransportModality {
+  - _name: String <<final>>
+  - _tariff: int <<final>>
+  - _deliveryTime: int <<final>>
+}
+class AdditionalService {
+  - _id: String <<final>>
+  - _cost: int <<final>>
+  - _addedDeliveryTime: int <<final>>
+}
+class Basket <<external>>
+class Order <<external>>
+class Erp <<external>>
+
+Basket "0..*" --> "0..1" TransportModality : selected transport modality
+Basket "0..*" --> "0..*" AdditionalService : extra services
+Order "0..*" --> "1" TransportModality : selected transport modality
+Order "0..*" --> "0..*" AdditionalService : extra services
+Erp "1" --> "0..*" TransportModality
+Erp "1" --> "0..*" AdditionalService
+@enduml

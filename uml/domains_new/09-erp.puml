@@ -1,0 +1,81 @@
+@startuml Erp
+title ERP Domain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class Erp {
+  - _nextCompanyId: int
+  - _nextProductId: int
+  - _nextPurchaseId: int
+  + Erp()
+  + registerCompany(name: String): Company
+  + registerClient(email: String, name: String): Client
+  + registerNationalProduct(name: String, basePrice: int, baseDeliveryTime: int, category: Category): NationalProduct
+  + registerImportedProduct(name: String, basePrice: int, baseDeliveryTime: int, internationalDeliveryTime: int, category: Category, country: String, tariff: double): ImportedProduct
+  + registerCategory(name: String): Category
+  + registerTransportModality(name: String, tariff: int, deliveryTime: int): TransportModality
+  + registerAdditionalService(id: String, cost: int, addedDeliveryTime: int): AdditionalService
+  + addBuyStrategy(strategy: BuyStrategy): void
+  + addSearchCriterion(criterion: ProductSearchCriterion): void
+  + createPurchase(client: Client, company: Company): Purchase
+  + registerPurchase(purchase: Purchase): void
+  + getBasket(client: Client, company: Company): Basket
+  + getProduct(id: int): Product
+  + getCompany(id: int): Company
+  + getClient(email: String): Client
+  + getPurchase(id: int): Purchase
+  + getCategory(name: String): Category
+  + getTransportModality(name: String): TransportModality
+  + getAdditionalService(id: String): AdditionalService
+  + getBuyStrategy(name: String): BuyStrategy
+  + getSearchCriterion(name: String): ProductSearchCriterion
+  + searchProducts(criterion: ProductSearchCriterion, term: String): List<Product>
+  + advanceDate(days: int): void
+  + getCurrentDate(): int
+  + getTotalGlobalAmount(product: Product): int
+  + hasChanged(): boolean
+  + markSaved(): void
+  + getCategories(): Collection<Category>
+  + getTransportModalities(): Collection<TransportModality>
+  + getAdditionalServices(): Collection<AdditionalService>
+  + getBuyStrategies(): Collection<BuyStrategy>
+  + getSearchCriteria(): Collection<ProductSearchCriterion>
+  + getCompanies(): Collection<Company>
+  + getClients(): Collection<Client>
+  + getProducts(): Collection<Product>
+  + getPurchases(): Collection<Purchase>
+}
+class Company <<external>>
+class Client <<external>>
+class Product <<external>>
+class Category <<external>>
+class NationalProduct <<external>>
+class ImportedProduct <<external>>
+class Purchase <<external>>
+class TransportModality <<external>>
+class AdditionalService <<external>>
+class BuyStrategy <<external>>
+interface ProductSearchCriterion <<external>>
+class Basket <<external>>
+class TimeManager <<external>>
+class ChangeTracker <<external>>
+
+Erp "1" --> "0..*" Company
+Erp "1" --> "0..*" Client
+Erp "1" --> "0..*" Product
+Erp "1" --> "0..*" Category
+Erp "1" --> "0..*" Purchase
+Erp "1" --> "0..*" TransportModality
+Erp "1" --> "0..*" AdditionalService
+Erp "1" --> "1..*" BuyStrategy : registered strategies
+Erp "0..*" --> "1" BuyStrategy : default strategy
+Erp "1" --> "0..*" ProductSearchCriterion
+Erp "1" --> "1" TimeManager
+Erp "1" --> "1" ChangeTracker
+
+note bottom of Erp
+  This file owns the complete Erp definition and its domain registries.
+  Other domain files repeat only cross-domain types as <<external>>.
+end note
+@enduml
