@@ -10,7 +10,7 @@ import java.io.*;
  *
  * <p><b>Façade</b> pattern.</p>
  */
-public class ErpManager {
+public class ErpManager implements Serializable {
 
   /** The object doing all the actual work. */
   private Erp _erp = new Erp();
