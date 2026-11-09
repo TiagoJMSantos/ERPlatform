@@ -1,6 +1,12 @@
 package erp.core;
 
-public abstract class Product {
+import java.io.Serializable;
+
+public abstract class Product implements Serializable {
+
+     @java.io.Serial
+     private static final long serialVersionUID = 202608261200L;
+
      private final int _id;
      private final String _name;
      private final int _basePrice;

@@ -6,6 +6,7 @@ public class ImportedProduct extends Product implements Serializable, CountryOri
      private final double _tariff;
      private final int _internationalDeliveryTime;
 
+     // Constructor
      public ImportedProduct(int id, String name, int basePrice, int baseDeliveryTime
           ,Category category, String country, double tariff, int internationalDeliveryTime) {
 
@@ -15,7 +16,21 @@ public class ImportedProduct extends Product implements Serializable, CountryOri
           this._internationalDeliveryTime = internationalDeliveryTime;
 
      }
+
+     //Getters
+     public String getOriginCountry() {
+          return this._country;
+     }
+
+     public double getTariff() {
+          return this._tariff;
+     }
+
+     public int getDeliveryTime() {
+          return this._internationalDeliveryTime;
+     }
      
+     // Methods
      public double calculateRecommendedPrice() {
           return 1;
      }

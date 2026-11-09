@@ -2,6 +2,7 @@
 
 ## General Features
 
+- [ ] Implement both `ERP` and `ERPManager` classes;
 - [ ] Implement the reading, interpretation and in-memory representation of the text file specified by the `import` property, including the required `core` classes.
 - [ ] Fully implement the **Open** and **Save** options in the main menu.
 - [ ] Implement the opening of the different data management and consultation submenus.
@@ -9,7 +10,7 @@
 
 ## Company Management Menu
 
-- [ ] Create the `Company` class.
+- [X] Create the `Company` class.
 - [ ] Create the class responsible for storing company inventory product details.
 - [ ] Implement the **Register company** operation.
 - [ ] Ensure that the **Show company** and **Show companies** operations work correctly.
@@ -18,7 +19,7 @@
 
 ## Product Management Menu
 
-- [ ] Create the `Product` class.
+- [X] Create the `Product` class.
 - [ ] Implement the **Register product** operation.
 - [ ] Implement the **Show product** operation.
 - [ ] Implement the **Show products** operation.
@@ -26,11 +27,13 @@
 
 ## Customer Management Menu
 
+- [X] Create the `Client` class.
 - [ ] Implement the **Register customer** operation.
 - [ ] Implement the **Show customer** operation.
 - [ ] Implement the **Show customers** operation.
 
 ## Purchase Management Menu
 
+- [X] Implement both `Basket` and `Purchase` classes;
 - [ ] Implement the **Make purchase** operation.
 - [ ] Allow the basket menu to be opened during the purchase process.

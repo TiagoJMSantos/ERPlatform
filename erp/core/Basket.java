@@ -1,8 +1,8 @@
 package erp.core;
 
 import java.io.Serializable;
-//FIXME maybe import classes
-
+import java.util.Collection;
+import java.util.ArrayList;
 /**
  * A client's shopping basket at one company: what it intends to buy, and how it
  * wants the purchase shipped.
@@ -15,8 +15,47 @@ public class Basket implements Serializable {
 
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;
+  private Client _client;
+  private Collection<BasketItem> _basketItems;
+  private Company _company;
+  // private TransportModality _modality;
+  // private Collection<AdditionalService> _service;
+  // private ChangeTracker _changeTracker;
 
-  //FIXME maybe define attributes
-  //FIXME maybe implement constructor
-  //FIXME maybe implement methods
+  public Basket(Client client, Company company) {
+    this._client = client;
+    this._company = company;
+    _basketItems = new ArrayList<>();
+  }
+
+  public double calculateTotalPrice() {
+    return 1;
+  }
+  
+  public boolean canBePurchased() {
+    return true;
+  }
+
+  /* public setStrategy(BuyStrategy strategy) {
+
+  }
+
+  public setTransportModality(TransportModality modality) {
+  
+  }
+
+  public addService(AdditionalService service) {
+  
+  }
+
+  */
+
+  public void clear() {
+
+  }
+
+  public Purchase purchaseBasket(Erp erp) {
+    return new Purchase();
+  }
+
 }

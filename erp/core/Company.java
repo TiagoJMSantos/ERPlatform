@@ -1,9 +1,15 @@
 package erp.core;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 
-public class Company implements Collection {
+public class Company implements Serializable {
+
+     @java.io.Serial
+     private static final long serialVersionUID = 202608261200L;
+
      private final int _id;
      private final String _name;
      private Collection<InventoryItemDetails> _inventoryItemDetails;
@@ -13,6 +19,17 @@ public class Company implements Collection {
      public Company(int id, String name) {
           this._id = id;
           this._name = name;
+          this._inventoryItemDetails = new ArrayList<>();
+          this._clients = new HashSet<>();
+          this._purchases = new ArrayList<>();
+     }
+
+     public int getCompanyId() {
+          return this._id;
+     }
+
+     public String getCompanyName() {
+          return this._name;
      }
 
      public void changeProductDetails(Product product, int stockDelta, double newPriceMultiplier) {
@@ -41,6 +58,18 @@ public class Company implements Collection {
 
      public Collection<Purchase> getPurchases() {
           return Collections.unmodifiableCollection(_purchases);
+     }
+
+     void decreaseStock(Product product, int amount) {
+          
+     }
+
+     void addClient(Client client) {
+
+     }
+
+     void addPurchase(Purchase purchase) {
+          
      }
 
 }
