@@ -1,8 +1,11 @@
 package erp.app.company;
 
+import java.util.List;
+
 import erp.core.ErpManager;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
+import erp.core.company.*;
 //FIXME maybe import classes
 
 /**
@@ -17,6 +20,10 @@ class DoShowCompanies extends Command<ErpManager> {
 
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    List<Company> _companies = _receiver.getCompanies();
+    for (Company company: _companies) {
+      _display.addLine(company.toString());
+    }
+    _display.display();
   }
 }

@@ -3,7 +3,7 @@ package erp.app.company;
 import erp.core.ErpManager;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-//FIXME maybe import classes
+import pt.tecnico.uilib.forms.*;
 
 /**
  * Register a new company.
@@ -15,8 +15,16 @@ class DoRegisterCompany extends Command<ErpManager> {
     //FIXME maybe define fields
   }
 
+
+
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    Form form = new Form("Titulo");
+
+    form.addStringField("name", Prompt.companyName());
+    form.parse();
+
+    _receiver.registerCompany(form.stringField("name"));
+
   }
 }

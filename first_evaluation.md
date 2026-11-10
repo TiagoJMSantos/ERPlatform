@@ -11,9 +11,9 @@
 ## Company Management Menu
 
 - [X] Create the `Company` class.
-- [ ] Create the class responsible for storing company inventory product details.
-- [ ] Implement the **Register company** operation.
-- [ ] Ensure that the **Show company** and **Show companies** operations work correctly.
+- [X] Create the class responsible for storing company inventory product details.
+- [X] Implement the **Register company** operation.
+- [X] Ensure that the **Show company** and **Show companies** operations work correctly.
 - [ ] Implement the **Change product inventory** operation.
 - [ ] Implement the **Show company products** operation.
 

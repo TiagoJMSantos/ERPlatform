@@ -1,6 +1,11 @@
 package erp.core;
 
+import erp.core.Erp;
 import erp.core.exception.*;
+import erp.core.company.*;
+
+import java.util.List;
+
 import java.io.*;
 //FIXME maybe import classes
 
@@ -16,6 +21,18 @@ public class ErpManager implements Serializable {
   private Erp _erp = new Erp();
 
   //FIXME maybe define constructors
+
+  public void registerCompany(String name) {
+    _erp.registerCompany(name);
+  }
+
+  public List<Company> getCompanies() {
+    return _erp.getCompanies();
+  }
+
+  public Company getCompanyById(int id) {
+    return _erp.getCompanyById(id);
+  }
 
   // --- persistence -------------------------------------------------------
 

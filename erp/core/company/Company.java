@@ -76,4 +76,10 @@ public class Company implements Serializable {
           
      }
 
+     @Override 
+     public String toString() {
+          String result = "" + this._id + " - " + this._name;
+          return result;
+     }
+
 }
