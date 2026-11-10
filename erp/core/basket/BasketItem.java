@@ -1,4 +1,4 @@
-package erp.core;
+package erp.core.basket;
 import java.io.Serializable;
 
 public class BasketItem implements Serializable {

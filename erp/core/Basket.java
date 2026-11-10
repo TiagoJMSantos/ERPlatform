@@ -1,8 +1,12 @@
 package erp.core;
-
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.ArrayList;
+import erp.core.basket.BasketItem;
+import erp.core.client.*;
+import erp.core.company.*;
+import erp.core.purchase.*;
+
 /**
  * A client's shopping basket at one company: what it intends to buy, and how it
  * wants the purchase shipped.
@@ -15,9 +19,9 @@ public class Basket implements Serializable {
 
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;
-  private Client _client;
+  private final Client _client;
+  private final Company _company;
   private Collection<BasketItem> _basketItems;
-  private Company _company;
   // private TransportModality _modality;
   // private Collection<AdditionalService> _service;
   // private ChangeTracker _changeTracker;
@@ -55,7 +59,7 @@ public class Basket implements Serializable {
   }
 
   public Purchase purchaseBasket(Erp erp) {
-    return new Purchase();
+    return new Purchase(1, 1, _client, _company);
   }
 
 }

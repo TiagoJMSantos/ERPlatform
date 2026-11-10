@@ -1,9 +1,13 @@
-package erp.core;
+package erp.core.company;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+
+import erp.core.client.Client;
+import erp.core.product.Product;
+import erp.core.purchase.Purchase;
 
 public class Company implements Serializable {
 

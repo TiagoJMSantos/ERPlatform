@@ -1,6 +1,8 @@
-package erp.core;
+package erp.core.client;
 import java.io.Serializable;
 import java.util.Collection;
+
+import erp.core.Basket;
 
 public class Client implements Serializable {
 

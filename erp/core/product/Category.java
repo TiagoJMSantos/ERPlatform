@@ -1,4 +1,4 @@
-package erp.core;
+package erp.core.product;
 
 public class Category {
      private final String _name;

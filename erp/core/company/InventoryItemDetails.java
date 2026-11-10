@@ -1,5 +1,7 @@
-package erp.core;
+package erp.core.company;
 import java.io.Serializable;
+
+import erp.core.product.Product;
 
 public class InventoryItemDetails implements  Serializable {
      private Company _company;

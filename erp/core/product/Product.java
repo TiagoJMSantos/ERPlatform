@@ -1,4 +1,4 @@
-package erp.core;
+package erp.core.product;
 
 import java.io.Serializable;
 
