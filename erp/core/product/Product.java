@@ -70,4 +70,14 @@ public abstract class Product implements Serializable {
           return this._id + " - " + getType() + " - " + this._name + " - " + this._category.toString() + " - " + basePrice 
           + " - " + recommendedPrice + " - " + this._baseDeliveryTime + " - " + getTotalUnits();
      }
+
+     @Override
+     public boolean equals(Object other) {
+          if (other == this)
+               return true;
+          if (!(other instanceof Product))
+               return false;
+          Product otherProduct = (Product) other;
+          return this._name == otherProduct.getName();
+     } 
 }

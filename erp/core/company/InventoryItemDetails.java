@@ -3,7 +3,7 @@ import java.io.Serializable;
 
 import erp.core.product.Product;
 
-public class InventoryItemDetails implements  Serializable {
+public class InventoryItemDetails implements Serializable {
      private Company _company;
      private int _amount;
      private double _priceMultiplier;
@@ -21,13 +21,26 @@ public class InventoryItemDetails implements  Serializable {
           return this._amount;
      }
 
+     public Product getProduct() {
+          return this._product;
+     }
+
+     public double price() {
+          return _product.calculateRecommendedPrice() * _priceMultiplier;
+     }
+
      public void changeAmount(int delta) {
-          
+          this._amount += delta;
+     }
+
+     public void changeMultiplier(double priceMultiplier) {
+          this._priceMultiplier = priceMultiplier;
      }
 
      @Override
      public String toString() {
-          return "";
+          String price = String.format("%.2f", this.price());
+          return _company.getCompanyId() + " - " + _product.getId() + " - " + _amount + " - " + _priceMultiplier + " - " + price;
      }
 
 }

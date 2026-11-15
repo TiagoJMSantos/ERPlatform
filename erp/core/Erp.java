@@ -30,8 +30,9 @@ class Erp implements Serializable {
   private int _nextCompanyId;
   private int _nextProductId;
   private int _nextPurchaseId;
-  private int _nextClientId;
+
   private int date;
+
   // Company Data Structure & Structure for name to facilitate search by name
   private NavigableMap<Integer, Company> _companies;
   private Map<String, Company> _companiesByName;
@@ -57,7 +58,6 @@ class Erp implements Serializable {
     this._nextCompanyId = 1;
     this._nextProductId = 1;
     this._nextPurchaseId = 1;
-    this._nextClientId = 1;
 
     this._companies = new TreeMap<>();
     this._companiesByName = new HashMap<>();
@@ -111,8 +111,6 @@ class Erp implements Serializable {
     Client newClient = new Client(email, name);
 
     _clients.put(clientEmail, newClient);
-    _nextClientId++;
-
   }
 
   /**
@@ -190,6 +188,8 @@ class Erp implements Serializable {
       return -1;
   }
 
+
+
   /**
    * 
    * @param purchase
@@ -209,6 +209,18 @@ class Erp implements Serializable {
   public Purchase createPurchase(Client client, Company company) {
     Purchase newPurchase = new Purchase(_nextPurchaseId, date, client, company);
     return newPurchase;
+  }
+
+  public void updateStock(int companyId, int productId, int delta, double multiplier) 
+  throws InvalidPriceMultiplierException, InvalidStockChangingException, 
+      InvalidStockCreatingException, UnknownCompanyByIdException, 
+      UnknownProductByIdException  {
+
+    Company company = this.getCompanyById(companyId);
+    Product product = this.getProductById(productId);
+
+    company.changeProductDetails(product, delta, multiplier);
+
   }
 
   // Getter Methods
@@ -250,6 +262,13 @@ class Erp implements Serializable {
         throw new UnknownClientByEmailException(email);
     }
     return client;
+  }
+
+  public List<InventoryItemDetails> getCompanyProducts(int id) 
+  throws UnknownCompanyByIdException {
+    Company company = this.getCompanyById(id);
+    List<InventoryItemDetails> items = new ArrayList<>(company.getInventoryDetails());
+    return Collections.unmodifiableList(items);
   }
 
   /**

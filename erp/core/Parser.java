@@ -10,10 +10,7 @@ import java.util.Collection;
 import java.util.ArrayList;
 import java.util.List;
 
-import erp.core.exception.DuplicateClientException;
-import erp.core.exception.DuplicateCompanyException;
-import erp.core.exception.UnknownCategoryException;
-import erp.core.exception.UnrecognizedEntryException;
+import erp.core.exception.*;
 // add more importes if needed
 
 class Parser {
@@ -59,7 +56,11 @@ class Parser {
                     default:
                          throw new UnrecognizedEntryException("Entrada inválida: " + line);
                }
-          } catch (DuplicateCompanyException | DuplicateClientException | UnknownCategoryException | NumberFormatException e) {
+          } catch (DuplicateCompanyException | DuplicateClientException | 
+          UnknownCategoryException | NumberFormatException 
+          | InvalidPriceMultiplierException | InvalidStockChangingException |
+          InvalidStockCreatingException | UnknownCompanyByIdException
+          | UnknownProductByIdException e) {
                throw new UnrecognizedEntryException(
                    "Erro a processar linha: " + line + " Erro = " + e.getMessage()
                );
@@ -106,13 +107,16 @@ class Parser {
      
      // SUPPLY:idEmpresa:idProduto:unidades:factor 
      // IMPLEMENT MORE EXCEPTIONS ---
-     private void parseSupply(String[] components, String line) throws UnrecognizedEntryException {
+     private void parseSupply(String[] components, String line) throws UnrecognizedEntryException, 
+     InvalidPriceMultiplierException, InvalidStockChangingException, 
+     InvalidStockCreatingException, UnknownCompanyByIdException,
+     UnknownProductByIdException {
           checkCorrectNumberOfFields(components, 5, line);
           int companyId = Integer.valueOf(components[1]);
           int productId = Integer.valueOf(components[2]);
           int amount = Integer.valueOf(components[3]);
           double priceMultiplier = Double.valueOf(components[4]);
-          //_manager.updateStock(companyId, productId, amount, priceMultiplier);
+          _manager.updateStock(companyId, productId, amount, priceMultiplier);
      }
      
      // RATE:modalidade:custo:dias;

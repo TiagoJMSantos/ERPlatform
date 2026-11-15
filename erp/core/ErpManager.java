@@ -42,6 +42,15 @@ public class ErpManager implements Serializable {
     return _erp.registerImportedProduct(name, basePrice, baseDeliveryTime, categoryName, country, tariff);
   }
 
+  // UPDATERS
+
+  public void updateStock(int companyId, int productId, int delta, double multiplier)
+  throws InvalidPriceMultiplierException, InvalidStockChangingException, 
+      InvalidStockCreatingException, UnknownCompanyByIdException, 
+      UnknownProductByIdException {
+    _erp.updateStock(companyId, productId, delta, multiplier);
+  }
+
   // GETTERS FOR COMMANDS
 
   public List<Company> getCompanies() {
@@ -50,6 +59,10 @@ public class ErpManager implements Serializable {
 
   public Company getCompanyById(int id) throws UnknownCompanyByIdException {
     return _erp.getCompanyById(id);
+  }
+
+  public List<InventoryItemDetails> getCompanyProducts(int id) throws UnknownCompanyByIdException {
+    return _erp.getCompanyProducts(id);
   }
 
   public Client getClientByEmail(String email) throws UnknownClientByEmailException {

@@ -2,6 +2,7 @@ package erp.core.company;
 import erp.core.client.Client;
 import erp.core.product.Product;
 import erp.core.purchase.Purchase;
+import erp.core.exception.*;
 
 import java.io.Serializable;
 
@@ -39,12 +40,39 @@ public class Company implements Serializable {
           return this._name;
      }
 
-     public void changeProductDetails(Product product, int stockDelta, double newPriceMultiplier) {
-
+     public boolean supplies(Product product) {
+          int prodId = product.getId();
+          return _inventoryItemDetails.containsKey(prodId) &&
+               _inventoryItemDetails.get(prodId).getAmount() > 0;
      }
 
-     public boolean supplies(Product product) {
-          return true;
+     public void changeProductDetails(Product product, int stockDelta, double newMultiplier)
+      throws InvalidPriceMultiplierException, InvalidStockChangingException, 
+      InvalidStockCreatingException {
+          if (newMultiplier < 0)
+               throw new InvalidPriceMultiplierException("" + newMultiplier);
+
+          int prodId = product.getId();
+          if (_inventoryItemDetails.containsKey(prodId)) {
+               InventoryItemDetails inventoryItem = _inventoryItemDetails.get(prodId);
+
+               if (inventoryItem.getAmount() + stockDelta < 0)
+                    throw new InvalidStockChangingException("" + stockDelta);
+
+               inventoryItem.changeAmount(stockDelta);
+               inventoryItem.changeMultiplier(newMultiplier);
+          } else {
+               if (stockDelta < 0) {
+                    throw new InvalidStockCreatingException("" + stockDelta);
+               } 
+
+               InventoryItemDetails newItem = new 
+                    InventoryItemDetails(this, stockDelta, newMultiplier, product);
+               product.addProductAmount(newItem);
+
+               _inventoryItemDetails.put(prodId, newItem);
+          }
+          
      }
 
      public double calculateFinalPrice(Product product) {
@@ -56,7 +84,7 @@ public class Company implements Serializable {
      }
 
      public InventoryItemDetails getInventoryDetail(Product product) {
-          return new InventoryItemDetails(this, 0, 0, product);
+          return _inventoryItemDetails.get(product.getId());
      }
 
      public Collection<Client> getClients() {
@@ -72,7 +100,7 @@ public class Company implements Serializable {
      }
 
      void addClient(Client client) {
-
+          
      }
 
      void addPurchase(Purchase purchase) {
