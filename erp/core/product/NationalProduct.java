@@ -10,4 +10,8 @@ public class NationalProduct extends Product implements Serializable {
      public double calculateRecommendedPrice() {
           return 1;
      }
+
+     public String getType() {
+          return "NACIONAL";
+     }
 }

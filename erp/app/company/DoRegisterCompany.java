@@ -2,6 +2,8 @@ package erp.app.company;
 
 import erp.app.exception.CompanyRegistrationFailedException;
 import erp.core.ErpManager;
+import erp.core.exception.DuplicateCompanyException;
+
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 import pt.tecnico.uilib.forms.*;
@@ -24,13 +26,12 @@ class DoRegisterCompany extends Command<ErpManager> {
 
     form.addStringField("name", Prompt.companyName());
     form.parse();
-
     String name = form.stringField("name");
 
     try {
       int id = _receiver.registerCompany(name);
       _display.popup(Message.registrationSuccessful(id));
-    } catch (CompanyRegistrationFailedException e) {
+    } catch (DuplicateCompanyException e) {
       throw new CompanyRegistrationFailedException(name);
     }
 

@@ -2,3 +2,5 @@ obj/
 .DS_STORE
 META-INF/
 pt/
+*.outhyp
+*.diff

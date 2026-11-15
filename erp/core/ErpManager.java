@@ -1,9 +1,9 @@
 package erp.core;
 
-import erp.app.exception.CompanyRegistrationFailedException;
 import erp.core.Erp;
 import erp.core.exception.*;
 import erp.core.company.*;
+import erp.core.product.*;
 
 import java.util.List;
 
@@ -23,16 +23,34 @@ public class ErpManager implements Serializable {
 
   //FIXME maybe define constructors
 
-  public int registerCompany(String name) throws CompanyRegistrationFailedException {
+  public int registerCompany(String name) throws DuplicateCompanyException {
     return _erp.registerCompany(name);
+  }
+
+  public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName) 
+  throws UnknownCategoryException{
+    return _erp.registerNationalProduct(name, basePrice, baseDeliveryTime, categoryName);
+  }
+
+  public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, String categoryName, String country, double tariff) 
+  throws UnknownCategoryException{
+    return _erp.registerImportedProduct(name, basePrice, baseDeliveryTime, categoryName, country, tariff);
   }
 
   public List<Company> getCompanies() {
     return _erp.getCompanies();
   }
 
-  public Company getCompanyById(int id) {
+  public Company getCompanyById(int id) throws UnknownCompanyByIdException {
     return _erp.getCompanyById(id);
+  }
+
+  public List<Product> getProducts() {
+    return _erp.getProducts();
+  }
+
+  public Product getProductById(int id) throws UnknownProductByIdException {
+    return _erp.getProductById(id);
   }
 
   // --- persistence -------------------------------------------------------

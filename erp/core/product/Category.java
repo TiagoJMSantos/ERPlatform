@@ -2,9 +2,9 @@ package erp.core.product;
 import erp.core.exception.UnknownCategoryException;
 
 public enum Category {
-     ALIMENTACAO("Alimentação", 0.06),
-     ELETRONICA("Eletrónica", 0.23),
-     VESTUARIO("Vestuário", 0.23);
+     ALIMENTAR("Food", 0.06),
+     ELECTRONICA("Eletronics", 0.23),
+     VESTUARIO("Clothing", 0.23);
 
      private final String _label;
      private final double _taxRate;
@@ -22,13 +22,13 @@ public enum Category {
           return _taxRate;
      }
 
-     public static Category fromString(String text) {
+     public static Category fromString(String text) throws UnknownCategoryException {
           for (Category c : Category.values()) {
                if (c.name().equalsIgnoreCase(text.trim()) || c._label.equalsIgnoreCase(text.trim())) {
                     return c;
                }
           }
-          throw new UnknownCategoryException("Categoria desconhecida: " + text);
+          throw new UnknownCategoryException("Unknown Category: " + text);
      }
 
      @Override

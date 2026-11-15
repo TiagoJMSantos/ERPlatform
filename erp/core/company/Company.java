@@ -56,7 +56,7 @@ public class Company implements Serializable {
      }
 
      public InventoryItemDetails getInventoryDetail(Product product) {
-          return new InventoryItemDetails();
+          return new InventoryItemDetails(this, 0, 0, product);
      }
 
      public Collection<Client> getClients() {

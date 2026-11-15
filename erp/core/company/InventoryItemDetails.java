@@ -9,8 +9,25 @@ public class InventoryItemDetails implements  Serializable {
      private double _priceMultiplier;
      private Product _product;
 
-     void changeAmount(int delta) {
+     public InventoryItemDetails(Company company, int amount, double priceMultiplier, Product product) {
+          this._company = company;
+          this._amount = amount;
+          this._priceMultiplier = priceMultiplier;
+          this._product = product;
+          product.addProductAmount(this);
+     }
+
+     public int getAmount() {
+          return this._amount;
+     }
+
+     public void changeAmount(int delta) {
           
+     }
+
+     @Override
+     public String toString() {
+          return "";
      }
 
 }

@@ -1,6 +1,10 @@
 package erp.core.product;
 
 import java.io.Serializable;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+
+import erp.core.company.InventoryItemDetails;
 
 public abstract class Product implements Serializable {
 
@@ -12,6 +16,7 @@ public abstract class Product implements Serializable {
      private final int _basePrice;
      private final int _baseDeliveryTime;
      private final Category _category;
+     private NavigableMap<Integer, InventoryItemDetails> _amountExisting;
 
      public Product(int id, String name, int basePrice, int baseDeliveryTime, Category category) {
           this._id = id;
@@ -19,6 +24,11 @@ public abstract class Product implements Serializable {
           this._basePrice = basePrice;
           this._baseDeliveryTime = baseDeliveryTime;
           this._category = category;
+          this._amountExisting = new TreeMap<>();
+     }
+
+     public void addProductAmount(InventoryItemDetails inventoryItem) {
+          this._amountExisting.put(inventoryItem.getAmount(), inventoryItem);
      }
 
      public int getId() {
@@ -41,5 +51,20 @@ public abstract class Product implements Serializable {
           return _category;
      }
 
+     public int getTotalUnits() {
+          if (_amountExisting.isEmpty()) {
+               return 0;
+          } 
+          return _amountExisting.keySet().stream().mapToInt(Integer::intValue).sum();
+     }
+
      public abstract double calculateRecommendedPrice();
+
+     public abstract String getType();
+
+     @Override
+     public String toString() {
+          return this._id + " - " + getType() + " " + this._category + " - " + this._basePrice 
+          + " - " + calculateRecommendedPrice() + " - " + this._baseDeliveryTime + " - " + getTotalUnits();
+     }
 }

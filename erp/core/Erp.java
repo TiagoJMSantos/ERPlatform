@@ -1,4 +1,5 @@
 package erp.core;
+
 import erp.core.exception.*;
 import erp.core.client.*;
 import erp.core.company.*;
@@ -38,7 +39,7 @@ class Erp implements Serializable {
   // Products Data Structure & Structures to facilitate search by different filters
   private NavigableMap<Integer, Product> _products;
   private Map<String, Product> _productsByName;
-  private Map<String, NavigableMap<Integer, Product>> _productsByCategory;
+  private Map<Category, NavigableMap<Integer, Product>> _productsByCategory;
   private Map<String, NavigableMap<Integer, Product>> _productsByOrigin;
   // Purchase Data Structure
   private NavigableMap<Integer, Purchase> _purchases;
@@ -77,11 +78,11 @@ class Erp implements Serializable {
    * @return Id
   
   */
-  public int registerCompany(String name) {
+  public int registerCompany(String name) throws DuplicateCompanyException {
     String nameLower = name.trim().toLowerCase(Locale.ROOT);
 
     if (_companiesByName.containsKey(nameLower)) {
-      return -1;
+      throw new DuplicateCompanyException(name);
     }
     
     Company newCompany = new Company(_nextCompanyId, name);
@@ -120,9 +121,9 @@ class Erp implements Serializable {
    * @param category
    * @return
    */
-  public NationalProduct registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName) {  
+  public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName)
+  throws UnknownCategoryException {  
     String nameString = name.trim().toLowerCase(Locale.ROOT);  
-
     if (!_productsByName.containsKey(nameString)) {
       Category category = Category.fromString(categoryName);
 
@@ -131,18 +132,17 @@ class Erp implements Serializable {
       _products.put(_nextProductId, newNationalProduct);
       _productsByName.put(nameString, newNationalProduct);
 
-      NavigableMap<Integer, Product> innerMap = _productsByCategory.get(categoryName);
+      NavigableMap<Integer, Product> innerMap = _productsByCategory.get(category);
       if (innerMap == null) {
         innerMap = new TreeMap<>();
-        _productsByCategory.put(categoryName, innerMap);
+        _productsByCategory.put(category, innerMap);
       }
       innerMap.put(_nextProductId, newNationalProduct);
 
       _nextProductId++;
-      return newNationalProduct;
+      return _nextProductId - 1;
     }
-
-    return null;
+    return -1;
   }
   
   /**
@@ -156,22 +156,22 @@ class Erp implements Serializable {
    * @param tariff
    * @return
    */
-  public ImportedProduct registerImportedProduct(String name, int basePrice, int baseDeliveryTime, 
-    int internationalDeliveryTime, String categoryName, String country, double tariff) {
+  public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, String categoryName, String country, double tariff) 
+    throws UnknownCategoryException {
       String nameString = name.trim().toLowerCase(Locale.ROOT);  
 
       if (!_productsByName.containsKey(nameString)) {
         Category category = Category.fromString(categoryName);
 
-        ImportedProduct newImportedProduct = new ImportedProduct(_nextProductId, nameString, basePrice, baseDeliveryTime, category, country, tariff, internationalDeliveryTime);
+        ImportedProduct newImportedProduct = new ImportedProduct(_nextProductId, nameString, basePrice, baseDeliveryTime, category, country, tariff);
   
         _products.put(_nextProductId, newImportedProduct);
         _productsByName.put(nameString, newImportedProduct);
   
-        NavigableMap<Integer, Product> innerMap = _productsByCategory.get(categoryName);
+        NavigableMap<Integer, Product> innerMap = _productsByCategory.get(category);
         if (innerMap == null) {
           innerMap = new TreeMap<>();
-          _productsByCategory.put(categoryName, innerMap);
+          _productsByCategory.put(category, innerMap);
         }
         innerMap.put(_nextProductId, newImportedProduct);
   
@@ -183,10 +183,9 @@ class Erp implements Serializable {
         innerMapOrigin.put(_nextProductId, newImportedProduct);
 
         _nextProductId++;
-        return newImportedProduct;
+        return _nextProductId - 1;
       }
-  
-      return null;
+      return -1;
   }
 
   /**
@@ -217,8 +216,17 @@ class Erp implements Serializable {
     return Collections.unmodifiableList(companies);
   }
 
-  public Company getCompanyById(int id) {
+  public List<Product> getProducts() {
+    List<Product> products = new ArrayList<>(_products.values());
+    return Collections.unmodifiableList(products);
+  }
+
+  public Company getCompanyById(int id) throws UnknownCompanyByIdException {
     return _companies.get(id);
+  }
+
+  public Product getProductById(int id) throws UnknownProductByIdException {
+    return _products.get(id);
   }
 
   /**

@@ -20,9 +20,9 @@
 ## Product Management Menu
 
 - [X] Create the `Product` class.
-- [ ] Implement the **Register product** operation.
-- [ ] Implement the **Show product** operation.
-- [ ] Implement the **Show products** operation.
+- [X] Implement the **Register product** operation.
+- [X] Implement the **Show product** operation.
+- [X] Implement the **Show products** operation.
 - [ ] Implement the **Search** operation.
 
 ## Customer Management Menu
@@ -34,6 +34,6 @@
 
 ## Purchase Management Menu
 
-- [X] Implement both `Basket` and `Purchase` classes;
+- [ ] Implement both `Basket` and `Purchase` classes;
 - [ ] Implement the **Make purchase** operation.
 - [ ] Allow the basket menu to be opened during the purchase process.

@@ -20,12 +20,12 @@ class DoShowCompanies extends Command<ErpManager> {
 
   @Override
   protected final void execute() throws CommandException {
-    List<Company> _companies = _receiver.getCompanies();
-    _display.addLine("--------------------------------------------");
-    for (Company company: _companies) {
+    List<Company> companies = _receiver.getCompanies();
+
+    for (Company company: companies) {
       _display.addLine(company.toString());
     }
-    _display.addLine("--------------------------------------------");
+
     _display.display();
   }
 }

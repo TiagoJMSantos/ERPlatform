@@ -8,12 +8,12 @@ public class ImportedProduct extends Product implements Serializable, CountryOri
 
      // Constructor
      public ImportedProduct(int id, String name, int basePrice, int baseDeliveryTime
-          ,Category category, String country, double tariff, int internationalDeliveryTime) {
+          ,Category category, String country, double tariff) {
 
           super(id, name, basePrice, baseDeliveryTime, category);
           this._country = country;
           this._tariff = tariff;
-          this._internationalDeliveryTime = internationalDeliveryTime;
+          this._internationalDeliveryTime = baseDeliveryTime + 1;
 
      }
 
@@ -33,5 +33,14 @@ public class ImportedProduct extends Product implements Serializable, CountryOri
      // Methods
      public double calculateRecommendedPrice() {
           return 1;
+     }
+
+     public String getType() {
+          return "IMPORTADO";
+     }
+
+     @Override
+     public String toString() {
+          return super.toString() + " - " + this._country + " - " + this._tariff;
      }
 }
