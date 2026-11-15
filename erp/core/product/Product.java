@@ -37,8 +37,8 @@ public abstract class Product implements Serializable {
           return this._baseDeliveryTime;
      }
 
-     public String getCategoryName() {
-          return _category.getCategoryName();
+     public Category getCategoryName() {
+          return _category;
      }
 
      public abstract double calculateRecommendedPrice();

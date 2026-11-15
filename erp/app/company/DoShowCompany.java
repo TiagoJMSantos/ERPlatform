@@ -25,9 +25,9 @@ class DoShowCompany extends Command<ErpManager> {
     form.parse();
     int id = form.integerField("id");
     Company outputCompany = _receiver.getCompanyById(id);
-
+    _display.addLine("--------------------------------------------");
     _display.add(outputCompany.toString());
-
+    _display.addLine("--------------------------------------------");
     _display.display();
   }
 }

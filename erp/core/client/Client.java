@@ -1,6 +1,7 @@
 package erp.core.client;
 import java.io.Serializable;
-import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
 
 import erp.core.Basket;
 
@@ -12,7 +13,7 @@ public class Client implements Serializable {
      private final String _email;
      private final String _name;
      private double _moneySpent;
-     private Collection<Basket> _baskets;
+     private Map<Integer, Basket> _baskets;
      //private List<Notification> _notifications;
      //private ChangeTracker _changeTracker;
 

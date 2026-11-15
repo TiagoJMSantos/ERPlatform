@@ -1,5 +1,6 @@
 package erp.core;
 
+import erp.app.exception.CompanyRegistrationFailedException;
 import erp.core.Erp;
 import erp.core.exception.*;
 import erp.core.company.*;
@@ -22,8 +23,8 @@ public class ErpManager implements Serializable {
 
   //FIXME maybe define constructors
 
-  public void registerCompany(String name) {
-    _erp.registerCompany(name);
+  public int registerCompany(String name) throws CompanyRegistrationFailedException {
+    return _erp.registerCompany(name);
   }
 
   public List<Company> getCompanies() {

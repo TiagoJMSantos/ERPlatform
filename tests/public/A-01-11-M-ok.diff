@@ -1,0 +1,110 @@
+*** public/A-01-11-M-ok.out	Wed Nov 11 12:06:39 2026
+--- public/A-01-11-M-ok.outhyp	Thu Nov 12 11:24:26 2026
+***************
+*** 9,15 ****
+  8 - Menu de gestão de compras
+  0 - Sair
+  Escolha uma opção: 4
+- Introduza número de dias a avançar: 2
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro
+--- 9,14 ----
+***************
+*** 20,27 ****
+  7 - Menu de gestão de clientes
+  8 - Menu de gestão de compras
+  0 - Sair
+  Escolha uma opção: 4
+- Introduza número de dias a avançar: 3
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro
+--- 19,36 ----
+  7 - Menu de gestão de clientes
+  8 - Menu de gestão de compras
+  0 - Sair
++ Escolha uma opção: 2
++ Menu Principal
++ 1 - Abrir ficheiro
++ 2 - Guardar ficheiro
++ 3 - Ver data
++ 4 - Avançar data
++ 5 - Menu de gestão de empresas
++ 6 - Menu de gestão de produtos
++ 7 - Menu de gestão de clientes
++ 8 - Menu de gestão de compras
++ 0 - Sair
+  Escolha uma opção: 4
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro
+***************
+*** 33,39 ****
+  8 - Menu de gestão de compras
+  0 - Sair
+  Escolha uma opção: 3
+- Data actual: 6
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro
+--- 42,47 ----
+***************
+*** 44,51 ****
+  7 - Menu de gestão de clientes
+  8 - Menu de gestão de compras
+  0 - Sair
+  Escolha uma opção: 4
+- Introduza número de dias a avançar: 40
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro
+--- 52,69 ----
+  7 - Menu de gestão de clientes
+  8 - Menu de gestão de compras
+  0 - Sair
++ Escolha uma opção: 3
++ Menu Principal
++ 1 - Abrir ficheiro
++ 2 - Guardar ficheiro
++ 3 - Ver data
++ 4 - Avançar data
++ 5 - Menu de gestão de empresas
++ 6 - Menu de gestão de produtos
++ 7 - Menu de gestão de clientes
++ 8 - Menu de gestão de compras
++ 0 - Sair
+  Escolha uma opção: 4
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro
+***************
+*** 56,63 ****
+  7 - Menu de gestão de clientes
+  8 - Menu de gestão de compras
+  0 - Sair
+  Escolha uma opção: 3
+- Data actual: 46
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro
+--- 74,92 ----
+  7 - Menu de gestão de clientes
+  8 - Menu de gestão de compras
+  0 - Sair
++ Escolha uma opção: 40
++ Opção inválida!
++ Menu Principal
++ 1 - Abrir ficheiro
++ 2 - Guardar ficheiro
++ 3 - Ver data
++ 4 - Avançar data
++ 5 - Menu de gestão de empresas
++ 6 - Menu de gestão de produtos
++ 7 - Menu de gestão de clientes
++ 8 - Menu de gestão de compras
++ 0 - Sair
+  Escolha uma opção: 3
+  Menu Principal
+  1 - Abrir ficheiro
+  2 - Guardar ficheiro

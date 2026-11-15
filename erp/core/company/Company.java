@@ -1,13 +1,16 @@
 package erp.core.company;
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-
 import erp.core.client.Client;
 import erp.core.product.Product;
 import erp.core.purchase.Purchase;
+
+import java.io.Serializable;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+import java.util.List;
 
 public class Company implements Serializable {
 
@@ -16,16 +19,16 @@ public class Company implements Serializable {
 
      private final int _id;
      private final String _name;
-     private Collection<InventoryItemDetails> _inventoryItemDetails;
-     private Collection<Client> _clients;
-     private Collection<Purchase> _purchases;
+     private NavigableMap<Integer, InventoryItemDetails> _inventoryItemDetails;
+     private NavigableMap<String, Client> _clients;
+     private NavigableMap<Integer, Purchase> _purchases;
 
      public Company(int id, String name) {
           this._id = id;
           this._name = name;
-          this._inventoryItemDetails = new ArrayList<>();
-          this._clients = new HashSet<>();
-          this._purchases = new ArrayList<>();
+          this._inventoryItemDetails = new TreeMap<>();
+          this._clients = new TreeMap<>();
+          this._purchases = new TreeMap<>();
      }
 
      public int getCompanyId() {
@@ -49,7 +52,7 @@ public class Company implements Serializable {
      }
 
      public Collection<InventoryItemDetails> getInventoryDetails() {
-          return Collections.unmodifiableCollection(_inventoryItemDetails);
+          return Collections.unmodifiableCollection(_inventoryItemDetails.values());
      }
 
      public InventoryItemDetails getInventoryDetail(Product product) {
@@ -57,11 +60,11 @@ public class Company implements Serializable {
      }
 
      public Collection<Client> getClients() {
-          return Collections.unmodifiableCollection(_clients);
+          return Collections.unmodifiableCollection(_clients.values());
      }
 
      public Collection<Purchase> getPurchases() {
-          return Collections.unmodifiableCollection(_purchases);
+          return Collections.unmodifiableCollection(_purchases.values());
      }
 
      void decreaseStock(Product product, int amount) {

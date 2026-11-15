@@ -1,0 +1,80 @@
+*** public/A-09-03-M-ok.out	Wed Nov 11 12:06:41 2026
+--- public/A-09-03-M-ok.outhyp	Thu Nov 12 11:24:27 2026
+***************
+*** 16,38 ****
+  4 - Efectuar pesquisa de produtos
+  0 - Sair
+  Escolha uma opção: 1
+- Introduza o tipo de produto: IMPORTADO
+- Introduza o nome do produto: btt
+- Introduza o preço base: 12
+- Introduza a categoria: ALIMENTAR
+- Introduza o prazo de entrega base: 12
+- Introduza o país de origem: china
+- Introduza a taxa alfandegária: 21
+- Novo produto criado com o número 2.
+  Menu de Gestão de Produtos
+  1 - Registar produto
+  2 - Mostrar produto
+  3 - Mostrar todos os produtos
+  4 - Efectuar pesquisa de produtos
+  0 - Sair
+  Escolha uma opção: 2
+! Introduza o número do produto: 2
+! 2 - IMPORTADO - btt - ALIMENTAR - 12.00 - 14.52 - 12 - 0 - china - 21.0
+  Menu de Gestão de Produtos
+  1 - Registar produto
+  2 - Mostrar produto
+--- 16,67 ----
+  4 - Efectuar pesquisa de produtos
+  0 - Sair
+  Escolha uma opção: 1
+  Menu de Gestão de Produtos
+  1 - Registar produto
+  2 - Mostrar produto
+  3 - Mostrar todos os produtos
+  4 - Efectuar pesquisa de produtos
+  0 - Sair
++ Escolha uma opção: IMPORTADO
++ Número inválido!
++ Escolha uma opção: btt
++ Número inválido!
++ Escolha uma opção: 12
++ Opção inválida!
++ Menu de Gestão de Produtos
++ 1 - Registar produto
++ 2 - Mostrar produto
++ 3 - Mostrar todos os produtos
++ 4 - Efectuar pesquisa de produtos
++ 0 - Sair
++ Escolha uma opção: ALIMENTAR
++ Número inválido!
++ Escolha uma opção: 12
++ Opção inválida!
++ Menu de Gestão de Produtos
++ 1 - Registar produto
++ 2 - Mostrar produto
++ 3 - Mostrar todos os produtos
++ 4 - Efectuar pesquisa de produtos
++ 0 - Sair
++ Escolha uma opção: china
++ Número inválido!
++ Escolha uma opção: 21
++ Opção inválida!
++ Menu de Gestão de Produtos
++ 1 - Registar produto
++ 2 - Mostrar produto
++ 3 - Mostrar todos os produtos
++ 4 - Efectuar pesquisa de produtos
++ 0 - Sair
+  Escolha uma opção: 2
+! Menu de Gestão de Produtos
+! 1 - Registar produto
+! 2 - Mostrar produto
+! 3 - Mostrar todos os produtos
+! 4 - Efectuar pesquisa de produtos
+! 0 - Sair
+! Escolha uma opção: 2
+  Menu de Gestão de Produtos
+  1 - Registar produto
+  2 - Mostrar produto
