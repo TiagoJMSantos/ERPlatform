@@ -4,6 +4,7 @@ import erp.core.Erp;
 import erp.core.exception.*;
 import erp.core.company.*;
 import erp.core.product.*;
+import erp.core.client.*;
 
 import java.util.List;
 
@@ -21,7 +22,7 @@ public class ErpManager implements Serializable {
   /** The object doing all the actual work. */
   private Erp _erp = new Erp();
 
-  //FIXME maybe define constructors
+  // Register objects called in the app directory
 
   public int registerCompany(String name) throws DuplicateCompanyException {
     return _erp.registerCompany(name);
@@ -41,12 +42,22 @@ public class ErpManager implements Serializable {
     return _erp.registerImportedProduct(name, basePrice, baseDeliveryTime, categoryName, country, tariff);
   }
 
+  // GETTERS FOR COMMANDS
+
   public List<Company> getCompanies() {
     return _erp.getCompanies();
   }
 
   public Company getCompanyById(int id) throws UnknownCompanyByIdException {
     return _erp.getCompanyById(id);
+  }
+
+  public Client getClientByEmail(String email) throws UnknownClientByEmailException {
+    return _erp.getClientByEmail(email);
+  }
+
+  public List<Client> getClients() {
+    return _erp.getClients();
   }
 
   public List<Product> getProducts() {

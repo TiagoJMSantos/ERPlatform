@@ -22,7 +22,7 @@ class DoShowProduct extends Command<ErpManager> {
 
   @Override
   protected final void execute() throws CommandException {
-    Form form = new Form("Titulo");
+    Form form = new Form();
 
     form.addIntegerField("id", Prompt.productId());
     form.parse();

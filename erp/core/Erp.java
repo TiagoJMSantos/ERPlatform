@@ -30,6 +30,7 @@ class Erp implements Serializable {
   private int _nextCompanyId;
   private int _nextProductId;
   private int _nextPurchaseId;
+  private int _nextClientId;
   private int date;
   // Company Data Structure & Structure for name to facilitate search by name
   private NavigableMap<Integer, Company> _companies;
@@ -56,6 +57,7 @@ class Erp implements Serializable {
     this._nextCompanyId = 1;
     this._nextProductId = 1;
     this._nextPurchaseId = 1;
+    this._nextClientId = 1;
 
     this._companies = new TreeMap<>();
     this._companiesByName = new HashMap<>();
@@ -99,18 +101,18 @@ class Erp implements Serializable {
    * @param email
    * @return
    */
-  public Client registerClient(String name, String email) throws DuplicateClientException {
+  public void registerClient(String name, String email) throws DuplicateClientException {
     String clientEmail = email.trim().toLowerCase(Locale.ROOT);
 
     if (_clients.containsKey(clientEmail)) {
       throw new DuplicateClientException(clientEmail);
     }
-    
+
     Client newClient = new Client(email, name);
 
     _clients.put(clientEmail, newClient);
-
-    return newClient;
+    _nextClientId++;
+    
   }
 
   /**
@@ -221,12 +223,33 @@ class Erp implements Serializable {
     return Collections.unmodifiableList(products);
   }
 
-  public Company getCompanyById(int id) throws UnknownCompanyByIdException {
-    return _companies.get(id);
+  public List<Client> getClients() {
+    List<Client> clients = new ArrayList<>(_clients.values());
+    return Collections.unmodifiableList(clients);
   }
 
+  public Company getCompanyById(int id) throws UnknownCompanyByIdException {
+    Company company = _companies.get(id);
+    if (company == null) {
+      throw new UnknownCompanyByIdException("Unknown company: " + id);
+    }
+    return company;
+  }
+  
   public Product getProductById(int id) throws UnknownProductByIdException {
-    return _products.get(id);
+    Product product = _products.get(id);
+    if (product == null) {
+      throw new UnknownProductByIdException("Unknown product: " + id);
+    }
+    return product;
+  }
+
+  public Client getClientByEmail(String email) throws UnknownClientByEmailException {
+    Client client = _clients.get(email.trim().toLowerCase(Locale.ROOT));
+    if (client == null) {
+        throw new UnknownClientByEmailException(email);
+    }
+    return client;
   }
 
   /**

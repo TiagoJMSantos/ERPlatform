@@ -23,6 +23,14 @@ public class Client implements Serializable {
           this._moneySpent = 0;
      }
 
+     public String getClientsEmail() {
+          return this._email;
+     }
+
+     public String getClientsName() {
+          return this._name;
+     }
+
      /*
      public List<Notification> consumeNotifications() {
           return Collections.unmodifiableList(List<Notification>);
@@ -35,6 +43,12 @@ public class Client implements Serializable {
 
      void addMoneySpent(double amount) {
 
+     }
+
+     @Override
+     public String toString() {
+          String moneySpent = String.format("%.2f", _moneySpent);
+          return this._email + " - " + this._name + " - " + moneySpent;
      }
 
 }

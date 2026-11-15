@@ -2,8 +2,8 @@
 
 ## General Features
 
-- [ ] Implement both `ERP` and `ERPManager` classes;
-- [ ] Implement the reading, interpretation and in-memory representation of the text file specified by the `import` property, including the required `core` classes.
+- [IN PROGRESS] Implement both `ERP` and `ERPManager` classes;
+- [X] Implement the reading, interpretation and in-memory representation of the text file specified by the `import` property, including the required `core` classes.
 - [ ] Fully implement the **Open** and **Save** options in the main menu.
 - [ ] Implement the opening of the different data management and consultation submenus.
 - [ ] Fully implement the **Show current date** and **Advance current date** options.
@@ -28,9 +28,9 @@
 ## Customer Management Menu
 
 - [X] Create the `Client` class.
-- [ ] Implement the **Register customer** operation.
-- [ ] Implement the **Show customer** operation.
-- [ ] Implement the **Show customers** operation.
+- [X] Implement the **Register customer** operation.
+- [X] Implement the **Show customer** operation.
+- [X] Implement the **Show customers** operation.
 
 ## Purchase Management Menu
 

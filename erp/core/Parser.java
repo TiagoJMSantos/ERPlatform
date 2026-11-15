@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.ArrayList;
 import java.util.List;
 
+import erp.core.exception.DuplicateClientException;
 import erp.core.exception.DuplicateCompanyException;
 import erp.core.exception.UnknownCategoryException;
 import erp.core.exception.UnrecognizedEntryException;
@@ -58,7 +59,7 @@ class Parser {
                     default:
                          throw new UnrecognizedEntryException("Entrada inválida: " + line);
                }
-          } catch (DuplicateCompanyException | UnknownCategoryException | NumberFormatException e) {
+          } catch (DuplicateCompanyException | DuplicateClientException | UnknownCategoryException | NumberFormatException e) {
                throw new UnrecognizedEntryException(
                    "Erro a processar linha: " + line + " Erro = " + e.getMessage()
                );
@@ -98,7 +99,7 @@ class Parser {
      
      // CLIENT:nome:email
      // IMPLEMENT MORE EXCEPTIONS ---
-     private void parseClient(String[] components, String line) throws UnrecognizedEntryException {
+     private void parseClient(String[] components, String line) throws UnrecognizedEntryException, DuplicateClientException {
           checkCorrectNumberOfFields(components, 3, line);
           _manager.registerClient(components[1], components[2]);
      }
