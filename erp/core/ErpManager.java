@@ -27,6 +27,10 @@ public class ErpManager implements Serializable {
     return _erp.registerCompany(name);
   }
 
+  public void registerClient(String name, String email) throws DuplicateClientException {
+    _erp.registerClient(name, email);
+  }
+
   public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName) 
   throws UnknownCategoryException{
     return _erp.registerNationalProduct(name, basePrice, baseDeliveryTime, categoryName);
@@ -104,11 +108,9 @@ public class ErpManager implements Serializable {
   public void importFile(String filename) throws ImportFileException {
     try {
       if (filename != null && !filename.isEmpty())
-        _erp.importFile(filename);
+        _erp.importFile(this, filename);
     } catch (IOException | UnrecognizedEntryException /* FIXME maybe other exceptions */ e) {
       throw new ImportFileException(filename, e);
     }
   }
-  
-  //FIXME implement other methods
 }

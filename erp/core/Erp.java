@@ -99,18 +99,18 @@ class Erp implements Serializable {
    * @param email
    * @return
    */
-  public Client registerClient(String name, String email) {
+  public Client registerClient(String name, String email) throws DuplicateClientException {
     String clientEmail = email.trim().toLowerCase(Locale.ROOT);
 
-    if (!_clients.containsKey(clientEmail)) {
-      Client newClient = new Client(email, name);
-
-      _clients.put(clientEmail, newClient);
-
-      return newClient;
+    if (_clients.containsKey(clientEmail)) {
+      throw new DuplicateClientException(clientEmail);
     }
+    
+    Client newClient = new Client(email, name);
 
-    return null;
+    _clients.put(clientEmail, newClient);
+
+    return newClient;
   }
 
   /**
@@ -237,8 +237,9 @@ class Erp implements Serializable {
    * @throws UnrecognizedEntryException if some entry is not correct
    * @throws IOException if there is an IO erro while processing the text file
    **/
-  void importFile(String filename) throws UnrecognizedEntryException, IOException
+  void importFile(ErpManager erpManager, String filename) throws UnrecognizedEntryException, IOException
                        /* FIXME maybe other exceptions */ {
-    //FIXME implement method
+    Parser parser = new Parser(erpManager);
+    parser.parseFile(filename);
   }
 }
