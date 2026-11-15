@@ -32,7 +32,7 @@ public class ImportedProduct extends Product implements Serializable, CountryOri
      
      // Methods
      public double calculateRecommendedPrice() {
-          return 1;
+          return super.getBasePrice() * (100 + this._tariff) / 100;
      }
 
      public String getType() {

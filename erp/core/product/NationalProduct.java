@@ -8,7 +8,15 @@ public class NationalProduct extends Product implements Serializable {
      }
 
      public double calculateRecommendedPrice() {
-          return 1;
+          int totalUnits = super.getTotalUnits();
+          int basePrice = super.getBasePrice();
+          if (totalUnits < 100) {
+               return basePrice * 1.3;
+          } else if (totalUnits > 10000) {
+               return basePrice * 0.9;
+          } else {
+               return basePrice;
+          }
      }
 
      public String getType() {

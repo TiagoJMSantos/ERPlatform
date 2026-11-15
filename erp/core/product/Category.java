@@ -2,9 +2,9 @@ package erp.core.product;
 import erp.core.exception.UnknownCategoryException;
 
 public enum Category {
-     ALIMENTAR("Food", 0.06),
-     ELECTRONICA("Eletronics", 0.23),
-     VESTUARIO("Clothing", 0.23);
+     ALIMENTAR("ALIMENTAR", 0.06),
+     ELECTRONICA("ELECTRONICA", 0.23),
+     VESTUARIO("VESTUARIO", 0.23);
 
      private final String _label;
      private final double _taxRate;

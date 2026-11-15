@@ -105,7 +105,12 @@ public class ErpManager implements Serializable {
    *         an error while processing this file.
    **/
   public void load(String filename) throws UnavailableFileException {
-    //FIXME implement method
+    try {
+      if (filename != null && !filename.isEmpty())
+        _erp.importFile(this, filename);
+    } catch (IOException | UnrecognizedEntryException e) {
+      throw new UnavailableFileException(filename);
+    }
   }
 
   /**

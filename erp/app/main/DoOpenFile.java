@@ -1,8 +1,12 @@
 package erp.app.main;
 
+import erp.app.exception.FileOpenFailedException;
 import erp.core.ErpManager;
+import erp.core.exception.ImportFileException;
+import erp.core.exception.UnavailableFileException;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
+import pt.tecnico.uilib.forms.*;
 //FIXME maybe import classes
 
 /**
@@ -18,6 +22,18 @@ class DoOpenFile extends Command<ErpManager> {
 
    @Override
    protected final void execute() throws CommandException {
-     //FIXME implement command
+      Form form = new Form();
+
+      form.addStringField("filename", Prompt.openFile());
+      form.parse();
+
+      String filename = form.stringField("filename");
+
+      try {
+        _receiver.load(filename);
+      } catch(UnavailableFileException err) {
+        throw new FileOpenFailedException(err);
+      }
+
    }
 }

@@ -112,7 +112,7 @@ class Erp implements Serializable {
 
     _clients.put(clientEmail, newClient);
     _nextClientId++;
-    
+
   }
 
   /**
@@ -165,7 +165,7 @@ class Erp implements Serializable {
       if (!_productsByName.containsKey(nameString)) {
         Category category = Category.fromString(categoryName);
 
-        ImportedProduct newImportedProduct = new ImportedProduct(_nextProductId, nameString, basePrice, baseDeliveryTime, category, country, tariff);
+        ImportedProduct newImportedProduct = new ImportedProduct(_nextProductId, name, basePrice, baseDeliveryTime, category, country, tariff);
   
         _products.put(_nextProductId, newImportedProduct);
         _productsByName.put(nameString, newImportedProduct);

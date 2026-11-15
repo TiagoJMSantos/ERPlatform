@@ -64,7 +64,10 @@ public abstract class Product implements Serializable {
 
      @Override
      public String toString() {
-          return this._id + " - " + getType() + " " + this._category + " - " + this._basePrice 
-          + " - " + calculateRecommendedPrice() + " - " + this._baseDeliveryTime + " - " + getTotalUnits();
+          double basePriceDouble = this._basePrice;
+          String basePrice = String.format("%.2f", basePriceDouble);
+          String recommendedPrice = String.format("%.2f", calculateRecommendedPrice());
+          return this._id + " - " + getType() + " - " + this._name + " - " + this._category.toString() + " - " + basePrice 
+          + " - " + recommendedPrice + " - " + this._baseDeliveryTime + " - " + getTotalUnits();
      }
 }
