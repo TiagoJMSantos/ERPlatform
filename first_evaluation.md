@@ -4,7 +4,7 @@
 
 - [IN PROGRESS] Implement both `ERP` and `ERPManager` classes;
 - [X] Implement the reading, interpretation and in-memory representation of the text file specified by the `import` property, including the required `core` classes.
-- [ ] Fully implement the **Open** and **Save** options in the main menu.
+- [IN PROGRESS] Fully implement the **Open** and **Save** options in the main menu.
 - [ ] Implement the opening of the different data management and consultation submenus.
 - [ ] Fully implement the **Show current date** and **Advance current date** options.
 
@@ -14,8 +14,8 @@
 - [X] Create the class responsible for storing company inventory product details.
 - [X] Implement the **Register company** operation.
 - [X] Ensure that the **Show company** and **Show companies** operations work correctly.
-- [ ] Implement the **Change product inventory** operation.
-- [ ] Implement the **Show company products** operation.
+- [X] Implement the **Change product inventory** operation.
+- [X] Implement the **Show company products** operation.
 
 ## Product Management Menu
 
