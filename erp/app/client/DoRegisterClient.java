@@ -31,6 +31,10 @@ class DoRegisterClient extends Command<ErpManager> {
     String name = form.stringField("name");
     String email = form.stringField("email");
 
+    if (name.trim().equals("")) {
+      throw new ClientRegistrationFailedException(name, email);
+    }
+
     try {
       _receiver.registerClient(name, email);
       _display.popup(Message.registrationSuccessful(email));

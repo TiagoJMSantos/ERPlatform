@@ -7,13 +7,17 @@ import erp.core.product.*;
 import erp.core.purchase.*;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NavigableMap;
+import java.util.NavigableSet;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.HashMap;
+import java.util.Comparator;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -37,9 +41,13 @@ class Erp implements Serializable {
   private NavigableMap<Integer, Company> _companies;
   private Map<String, Company> _companiesByName;
   // Client Data Structure
-  private Map<String, Client> _clients;
+  private Map<String, Client> _clients; // Clients by Email
+  private NavigableSet<Client> _clientsByName;  
   // Products Data Structure & Structures to facilitate search by different filters
   private NavigableMap<Integer, Product> _products;
+
+  // VERIFICAR SE É O TIPO DE ESTRUTURA A MANTER!!!
+
   private Map<String, Product> _productsByName;
   private Map<Category, NavigableMap<Integer, Product>> _productsByCategory;
   private Map<String, NavigableMap<Integer, Product>> _productsByOrigin;
@@ -63,6 +71,10 @@ class Erp implements Serializable {
     this._companiesByName = new HashMap<>();
 
     this._clients = new HashMap<>();
+    this._clientsByName = new TreeSet<>(Comparator
+      .comparing(Client::getClientsName, String.CASE_INSENSITIVE_ORDER)
+      .thenComparing(Client::getClientsEmail, String.CASE_INSENSITIVE_ORDER)
+    );
 
     this._products = new TreeMap<>();
     this._productsByName = new HashMap<>();
@@ -101,6 +113,13 @@ class Erp implements Serializable {
    * @param email
    * @return
    */
+  /**
+   * Registers a client identified by a case-insensitive email address.
+   *
+   * @param name client's display name
+   * @param email client's email address
+   * @throws DuplicateClientException if the email is already registered
+   */
   public void registerClient(String name, String email) throws DuplicateClientException {
     String clientEmail = email.trim().toLowerCase(Locale.ROOT);
 
@@ -111,15 +130,18 @@ class Erp implements Serializable {
     Client newClient = new Client(email, name);
 
     _clients.put(clientEmail, newClient);
+    _clientsByName.add(newClient);
   }
 
   /**
-   * 
-   * @param name
-   * @param basePrice
-   * @param baseDeliveryTime
-   * @param category
-   * @return
+   * Registers a national product.
+   *
+   * @param name product name
+   * @param basePrice product base price
+   * @param baseDeliveryTime base delivery time in days
+   * @param categoryName product category name
+   * @return assigned product identifier, or {@code -1} when the name exists
+   * @throws UnknownCategoryException if the category is not recognized
    */
   public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName)
   throws UnknownCategoryException {  
@@ -146,15 +168,16 @@ class Erp implements Serializable {
   }
   
   /**
-   * 
-   * @param name
-   * @param basePrice
-   * @param baseDeliveryTime
-   * @param internationalDeliveryTime
-   * @param category
-   * @param country
-   * @param tariff
-   * @return
+   * Registers an imported product.
+   *
+   * @param name product name
+   * @param basePrice product base price
+   * @param baseDeliveryTime base delivery time in days
+   * @param categoryName product category name
+   * @param country country of origin
+   * @param tariff customs tariff percentage
+   * @return assigned product identifier, or {@code -1} when the name exists
+   * @throws UnknownCategoryException if the category is not recognized
    */
   public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, 
     String categoryName, String country, double tariff) 
@@ -192,10 +215,7 @@ class Erp implements Serializable {
 
 
 
-  /**
-   * 
-   * @param purchase
-   */
+  /** Registers a completed purchase in the ERP state. @param purchase purchase to register */
   public void registerPurchase(Purchase purchase) {
     
   }
@@ -203,10 +223,11 @@ class Erp implements Serializable {
   // Creating methods
 
   /**
-   * 
-   * @param client
-   * @param company
-   * @return
+   * Creates a purchase dated with the ERP's current date.
+   *
+   * @param client purchasing client
+   * @param company company receiving the order
+   * @return newly created purchase
    */
   public Purchase createPurchase(Client client, Company company) {
     Purchase newPurchase = new Purchase(_nextPurchaseId, date, client, company);
@@ -238,21 +259,29 @@ class Erp implements Serializable {
   }
 
   // Getter Methods
+  /** @return companies ordered by their identifiers */
   public List<Company> getCompanies() {
     List<Company> companies = new ArrayList<>(_companies.values());
     return Collections.unmodifiableList(companies);
   }
 
+  /** @return products ordered by their identifiers */
   public List<Product> getProducts() {
     List<Product> products = new ArrayList<>(_products.values());
     return Collections.unmodifiableList(products);
   }
 
-  public List<Client> getClients() {
-    List<Client> clients = new ArrayList<>(_clients.values());
-    return Collections.unmodifiableList(clients);
+  /** @return all registered clients */
+  public Collection<Client> getClients() {
+    return Collections.unmodifiableCollection(_clientsByName);
   }
 
+  /**
+   * Finds a company by identifier.
+   * @param id company identifier
+   * @return matching company
+   * @throws UnknownCompanyByIdException if no company has the identifier
+   */
   public Company getCompanyById(int id) throws UnknownCompanyByIdException {
     Company company = _companies.get(id);
     if (company == null) {
@@ -261,6 +290,12 @@ class Erp implements Serializable {
     return company;
   }
   
+  /**
+   * Finds a product by identifier.
+   * @param id product identifier
+   * @return matching product
+   * @throws UnknownProductByIdException if no product has the identifier
+   */
   public Product getProductById(int id) throws UnknownProductByIdException {
     Product product = _products.get(id);
     if (product == null) {
@@ -269,6 +304,12 @@ class Erp implements Serializable {
     return product;
   }
 
+  /**
+   * Finds a client by case-insensitive email.
+   * @param email client's email address
+   * @return matching client
+   * @throws UnknownClientByEmailException if no client has the email
+   */
   public Client getClientByEmail(String email) throws UnknownClientByEmailException {
     Client client = _clients.get(email.trim().toLowerCase(Locale.ROOT));
     if (client == null) {
@@ -277,6 +318,12 @@ class Erp implements Serializable {
     return client;
   }
 
+  /**
+   * Returns the positive-stock products supplied by a company.
+   * @param id company identifier
+   * @return company's available inventory details
+   * @throws UnknownCompanyByIdException if no company has the identifier
+   */
   public List<InventoryItemDetails> getCompanyProducts(int id) 
   throws UnknownCompanyByIdException {
     Company company = this.getCompanyById(id);

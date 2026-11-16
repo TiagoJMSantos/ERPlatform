@@ -4,6 +4,8 @@ Os testes são executados por `./tests/runtests.sh`. Cada teste é um cenário
 isolado: `I-NNN.in` contém a entrada, `I-NNN.import` contém o estado inicial
 opcional e `I-NNN.expect` contém as expectativas black-box. Em `.expect`, `+`
 significa que o texto tem de aparecer e `-` significa que não pode aparecer.
+Uma linha `@ORDER:primeiro<<<segundo` exige que `primeiro` apareça antes de
+`segundo` na saída.
 
 ## Data e menu principal
 
@@ -151,6 +153,9 @@ significa que o texto tem de aparecer e `-` significa que não pode aparecer.
 118. Executa 75 alterações de inventário consecutivas.
 119. Executa 100 alterações de inventário consecutivas.
 120. Executa 150 alterações de inventário consecutivas.
+121. Regista `Zed` com email `a@example.com` e `Alpha` com email
+     `z@example.com`; exige que `Alpha` apareça primeiro, provando a ordenação
+     lexicográfica pelo nome e não pelo email.
 
 Estes testes não definem um limite artificial de tempo. O runner mostra a
 duração de cada caso em milissegundos para permitir comparar regressões de

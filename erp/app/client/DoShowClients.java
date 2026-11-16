@@ -1,6 +1,6 @@
 package erp.app.client;
 
-import java.util.List;
+import java.util.Collection;
 
 import erp.core.ErpManager;
 import erp.core.client.*;
@@ -19,7 +19,7 @@ class DoShowClients extends Command<ErpManager> {
 
   @Override
   protected final void execute() {
-    List<Client> clients = _receiver.getClients();
+    Collection<Client> clients = _receiver.getClients();
       for (Client client: clients) {
         _display.addLine(client.toString());
       }

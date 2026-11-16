@@ -13,14 +13,27 @@ import java.util.List;
 import erp.core.exception.*;
 // add more importes if needed
 
+/** Parses the textual import format and delegates registrations to an ERP manager. */
 class Parser {
      
      private ErpManager _manager;
      
+     /**
+      * Creates a parser connected to an ERP manager.
+      *
+      * @param manager manager that receives parsed entities
+      */
      Parser(ErpManager manager) {
           _manager = manager;
      }
      
+     /**
+      * Parses every line in an import file.
+      *
+      * @param fileName file to read
+      * @throws IOException if the file cannot be read
+      * @throws UnrecognizedEntryException if a line has an unsupported format
+      */
      void parseFile(String fileName) throws IOException, UnrecognizedEntryException {
           try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
                String line;

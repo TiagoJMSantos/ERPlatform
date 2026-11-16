@@ -7,6 +7,7 @@ import erp.core.product.*;
 import erp.core.client.*;
 
 import java.util.List;
+import java.util.Collection;
 
 import java.io.*;
 //FIXME maybe import classes
@@ -24,19 +25,23 @@ public class ErpManager implements Serializable {
 
   // Register objects called in the app directory
 
+  /** @see Erp#registerCompany(String) */
   public int registerCompany(String name) throws DuplicateCompanyException {
     return _erp.registerCompany(name);
   }
 
+  /** @see Erp#registerClient(String, String) */
   public void registerClient(String name, String email) throws DuplicateClientException {
     _erp.registerClient(name, email);
   }
 
+  /** @see Erp#registerNationalProduct(String, int, int, String) */
   public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName) 
   throws UnknownCategoryException{
     return _erp.registerNationalProduct(name, basePrice, baseDeliveryTime, categoryName);
   }
 
+  /** @see Erp#registerImportedProduct(String, int, int, String, String, double) */
   public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, String categoryName, String country, double tariff) 
   throws UnknownCategoryException{
     return _erp.registerImportedProduct(name, basePrice, baseDeliveryTime, categoryName, country, tariff);
@@ -44,6 +49,7 @@ public class ErpManager implements Serializable {
 
   // UPDATERS
 
+  /** @see Erp#updateStock(int, int, int, double) */
   public void updateStock(int companyId, int productId, int delta, double multiplier)
   throws InvalidPriceMultiplierException, InvalidStockChangingException, 
       InvalidStockCreatingException, UnknownCompanyByIdException, 
@@ -53,30 +59,37 @@ public class ErpManager implements Serializable {
 
   // GETTERS FOR COMMANDS
 
+  /** @return all registered companies */
   public List<Company> getCompanies() {
     return _erp.getCompanies();
   }
 
+  /** @see Erp#getCompanyById(int) */
   public Company getCompanyById(int id) throws UnknownCompanyByIdException {
     return _erp.getCompanyById(id);
   }
 
+  /** @see Erp#getCompanyProducts(int) */
   public List<InventoryItemDetails> getCompanyProducts(int id) throws UnknownCompanyByIdException {
     return _erp.getCompanyProducts(id);
   }
 
+  /** @see Erp#getClientByEmail(String) */
   public Client getClientByEmail(String email) throws UnknownClientByEmailException {
     return _erp.getClientByEmail(email);
   }
 
-  public List<Client> getClients() {
+  /** @return all registered clients */
+  public Collection<Client> getClients() {
     return _erp.getClients();
   }
 
+  /** @return all registered products */
   public List<Product> getProducts() {
     return _erp.getProducts();
   }
 
+  /** @see Erp#getProductById(int) */
   public Product getProductById(int id) throws UnknownProductByIdException {
     return _erp.getProductById(id);
   }
@@ -130,7 +143,7 @@ public class ErpManager implements Serializable {
    * Read text input file and initializes the current application (which should be empty)
    * with the domain entities representeed in the import file.
    *
-   * @param datafile name of the text input file
+   * @param filename name of the text input file
    * @throws ImportFileException if some error happens during the processing of the
    * import file.
    **/

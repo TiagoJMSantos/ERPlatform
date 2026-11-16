@@ -5,6 +5,7 @@ import java.util.Map;
 
 import erp.core.Basket;
 
+/** Represents a client registered in the ERP system. */
 public class Client implements Serializable {
 
      @java.io.Serial
@@ -17,16 +18,23 @@ public class Client implements Serializable {
      //private List<Notification> _notifications;
      //private ChangeTracker _changeTracker;
 
+     /**
+      * Creates a client.
+      * @param email unique client email address
+      * @param name client display name
+      */
      public Client(String email, String name) {
           this._email = email;
           this._name = name;
           this._moneySpent = 0;
      }
 
+     /** @return client's email address */
      public String getClientsEmail() {
           return this._email;
      }
 
+     /** @return client's display name */
      public String getClientsName() {
           return this._name;
      }
@@ -45,6 +53,7 @@ public class Client implements Serializable {
 
      }
 
+     /** @return email, name and amount spent in display format */
      @Override
      public String toString() {
           String moneySpent = String.format("%.2f", _moneySpent);

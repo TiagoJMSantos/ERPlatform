@@ -6,6 +6,7 @@ import java.util.TreeMap;
 
 import erp.core.company.InventoryItemDetails;
 
+/** Common state and behavior shared by all ERP products. */
 public abstract class Product implements Serializable {
 
      @java.io.Serial
@@ -18,6 +19,14 @@ public abstract class Product implements Serializable {
      private final Category _category;
      private NavigableMap<Integer, InventoryItemDetails> _amountExisting;
 
+     /**
+      * Creates a product with its common attributes.
+      * @param id product identifier
+      * @param name product name
+      * @param basePrice base price
+      * @param baseDeliveryTime base delivery time in days
+      * @param category product category
+      */
      public Product(int id, String name, int basePrice, int baseDeliveryTime, Category category) {
           this._id = id;
           this._name = name;
@@ -27,30 +36,37 @@ public abstract class Product implements Serializable {
           this._amountExisting = new TreeMap<>();
      }
 
+     /** @param inventoryItem inventory contribution to associate with this product */
      public void addProductAmount(InventoryItemDetails inventoryItem) {
           this._amountExisting.put(inventoryItem.getAmount(), inventoryItem);
      }
 
+     /** @return product identifier */
      public int getId() {
           return this._id;
      }
 
+     /** @return product name */
      public String getName() {
           return this._name;
      }
 
+     /** @return base price */
      public int getBasePrice() {
           return this._basePrice;
      }
 
+     /** @return base delivery time in days */
      public int getBaseDeliveryTime() {
           return this._baseDeliveryTime;
      }
 
+     /** @return product category */
      public Category getCategoryName() {
           return _category;
      }
 
+     /** @return total units represented by the associated inventory details */
      public int getTotalUnits() {
           if (_amountExisting.isEmpty()) {
                return 0;
@@ -58,26 +74,22 @@ public abstract class Product implements Serializable {
           return _amountExisting.keySet().stream().mapToInt(Integer::intValue).sum();
      }
 
+     /** @return product recommended price */
      public abstract double calculateRecommendedPrice();
 
+     /** @return product type label */
      public abstract String getType();
 
+     /** @return product attributes in display format */
      @Override
      public String toString() {
           double basePriceDouble = this._basePrice;
+
           String basePrice = String.format("%.2f", basePriceDouble);
+
           String recommendedPrice = String.format("%.2f", calculateRecommendedPrice());
+
           return this._id + " - " + getType() + " - " + this._name + " - " + this._category.toString() + " - " + basePrice 
           + " - " + recommendedPrice + " - " + this._baseDeliveryTime + " - " + getTotalUnits();
      }
-
-     @Override
-     public boolean equals(Object other) {
-          if (other == this)
-               return true;
-          if (!(other instanceof Product))
-               return false;
-          Product otherProduct = (Product) other;
-          return this._name == otherProduct.getName();
-     } 
 }

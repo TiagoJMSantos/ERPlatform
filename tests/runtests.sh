@@ -69,6 +69,16 @@ for input_file in "$TEST_DIR"/*.in; do
                 test_ok=0
                 printf -- '- UNEXPECTED: %s\n' "$pattern" >> "$diff_file"
             fi
+        elif [ "$marker" = "@" ] && [[ "$expectation" == @ORDER:* ]]; then
+            order="${expectation#@ORDER:}"
+            first="${order%%<<<*}"
+            second="${order#*<<<}"
+            first_line=$(grep -n -F -- "$first" "$output_file" | head -n 1 | cut -d: -f1)
+            second_line=$(grep -n -F -- "$second" "$output_file" | head -n 1 | cut -d: -f1)
+            if [ -z "$first_line" ] || [ -z "$second_line" ] || [ "$first_line" -ge "$second_line" ]; then
+                test_ok=0
+                printf '@ ORDER FAILED: %s before %s\n' "$first" "$second" >> "$diff_file"
+            fi
         fi
     done < "$expected_file"
 
