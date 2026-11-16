@@ -1,0 +1,69 @@
+Menu Principal
+1 - Abrir ficheiro
+2 - Guardar ficheiro
+3 - Ver data
+4 - Avançar data
+5 - Menu de gestão de empresas
+6 - Menu de gestão de produtos
+7 - Menu de gestão de clientes
+8 - Menu de gestão de compras
+0 - Sair
+Escolha uma opção: 7
+Menu de Gestão de Clientes
+1 - Registar cliente
+2 - Mostrar cliente
+3 - Mostrar todos os clientes
+4 - Mostrar notificações de cliente
+0 - Sair
+Escolha uma opção: 1
+Introduza o nome do cliente: A
+Introduza o endereço de correio do cliente: a10@example.com
+Novo cliente criado: a10@example.com.
+Menu de Gestão de Clientes
+1 - Registar cliente
+2 - Mostrar cliente
+3 - Mostrar todos os clientes
+4 - Mostrar notificações de cliente
+0 - Sair
+Escolha uma opção: 1
+Introduza o nome do cliente: B
+Introduza o endereço de correio do cliente: b10@example.com
+Novo cliente criado: b10@example.com.
+Menu de Gestão de Clientes
+1 - Registar cliente
+2 - Mostrar cliente
+3 - Mostrar todos os clientes
+4 - Mostrar notificações de cliente
+0 - Sair
+Escolha uma opção: 1
+Introduza o nome do cliente: C
+Introduza o endereço de correio do cliente: c10@example.com
+Novo cliente criado: c10@example.com.
+Menu de Gestão de Clientes
+1 - Registar cliente
+2 - Mostrar cliente
+3 - Mostrar todos os clientes
+4 - Mostrar notificações de cliente
+0 - Sair
+Escolha uma opção: 3
+b10@example.com - B - 0.00
+c10@example.com - C - 0.00
+a10@example.com - A - 0.00
+Menu de Gestão de Clientes
+1 - Registar cliente
+2 - Mostrar cliente
+3 - Mostrar todos os clientes
+4 - Mostrar notificações de cliente
+0 - Sair
+Escolha uma opção: 0
+Menu Principal
+1 - Abrir ficheiro
+2 - Guardar ficheiro
+3 - Ver data
+4 - Avançar data
+5 - Menu de gestão de empresas
+6 - Menu de gestão de produtos
+7 - Menu de gestão de clientes
+8 - Menu de gestão de compras
+0 - Sair
+Escolha uma opção: 0
