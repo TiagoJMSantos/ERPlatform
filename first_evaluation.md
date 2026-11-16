@@ -41,3 +41,6 @@
 - [ ] Implement both `Basket` and `Purchase` classes;
 - [ ] Implement the **Make purchase** operation.
 - [ ] Allow the basket menu to be opened during the purchase process.
+
+## Reviewing
+- [ ] Analyze code and check if there are more exceptions to throw;

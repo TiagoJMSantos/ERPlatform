@@ -17,6 +17,10 @@ correct=0
 failures=()
 start_time=$SECONDS
 
+now_ns() {
+    date +%s%N
+}
+
 echo "========================================"
 echo "       A EXECUTAR TESTES PESSOAIS       "
 echo "========================================"
@@ -28,6 +32,7 @@ for input_file in "$TEST_DIR"/*.in; do
     output_file="$TEST_DIR/$test_name.outhyp"
     expected_file="$TEST_DIR/$test_name.expect"
     import_file="$TEST_DIR/$test_name.import"
+    test_started=$(now_ns)
 
     if [ -e "$import_file" ]; then
         java -cp "$PROJECT_DIR/po-uilib.jar:$PROJECT_DIR/obj" \
@@ -44,23 +49,35 @@ for input_file in "$TEST_DIR"/*.in; do
             erp.app.App
     fi
 
+    test_finished=$(now_ns)
+    test_elapsed_ms=$(( (test_finished - test_started) / 1000000 ))
+
     test_ok=1
+    diff_file="$TEST_DIR/$test_name.diff"
+    : > "$diff_file"
     while IFS= read -r expectation || [ -n "$expectation" ]; do
         [ -n "$expectation" ] || continue
         marker="${expectation:0:1}"
         pattern="${expectation:1}"
         if [ "$marker" = "+" ]; then
-            grep -Fq -- "$pattern" "$output_file" || test_ok=0
+            if ! grep -Fq -- "$pattern" "$output_file"; then
+                test_ok=0
+                printf '+ MISSING: %s\n' "$pattern" >> "$diff_file"
+            fi
         elif [ "$marker" = "-" ]; then
-            grep -Fq -- "$pattern" "$output_file" && test_ok=0
+            if grep -Fq -- "$pattern" "$output_file"; then
+                test_ok=0
+                printf -- '- UNEXPECTED: %s\n' "$pattern" >> "$diff_file"
+            fi
         fi
     done < "$expected_file"
 
     if [ "$test_ok" -eq 1 ]; then
-        echo "  PASS  $test_name"
+        echo "  PASS  $test_name (${test_elapsed_ms} ms)"
         correct=$((correct + 1))
+        rm -f "$diff_file"
     else
-        echo "  FAIL  $test_name"
+        echo "  FAIL  $test_name (${test_elapsed_ms} ms)"
         failures+=("$test_name")
         cp "$output_file" "/private/tmp/erplatform-$test_name.outhyp"
     fi

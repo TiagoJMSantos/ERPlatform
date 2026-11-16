@@ -18,6 +18,10 @@ failures=""
 # Regista o tempo inicial (em segundos)
 start_time=$SECONDS
 
+now_ns() {
+    date +%s%N
+}
+
 echo -e "${CYAN}${BOLD}========================================${NC}"
 echo -e "${CYAN}${BOLD}       A EXECUTAR TESTES PÚBLICOS       ${NC}"
 echo -e "${CYAN}${BOLD}========================================${NC}"
@@ -27,6 +31,7 @@ for x in public/*.in; do
     [ -e "$x" ] || continue
 
     test_name=$(basename "${x%.in}")
+    test_started=$(now_ns)
 
     if [ -e "${x%.in}.import" ]; then
         java -cp ../po-uilib.jar:../obj -Dimport="${x%.in}.import" -Din="$x" -DwriteInput=true -Dout="${x%.in}.outhyp" erp.app.App
@@ -34,14 +39,17 @@ for x in public/*.in; do
         java -cp ../po-uilib.jar:../obj -Din="$x" -DwriteInput=true -Dout="${x%.in}.outhyp" erp.app.App
     fi
 
+    test_finished=$(now_ns)
+    test_elapsed_ms=$(( (test_finished - test_started) / 1000000 ))
+
     diff -cwB "${x%.in}.out" "${x%.in}.outhyp" > "${x%.in}.diff"
 
     if [ -s "${x%.in}.diff" ]; then
-        echo -e "  ${RED}✘ FAIL${NC}  ${test_name}"
+        echo -e "  ${RED}✘ FAIL${NC}  ${test_name} (${test_elapsed_ms} ms)"
         failures="${failures}  ${RED}•${NC} ${test_name} -> ver ${YELLOW}tests/${x%.in}.diff${NC}\n"
     else
         ((correct++))
-        echo -e "  ${GREEN}✔ PASS${NC}  ${test_name}"
+        echo -e "  ${GREEN}✔ PASS${NC}  ${test_name} (${test_elapsed_ms} ms)"
         rm -f "${x%.in}.diff" "${x%.in}.outhyp"
     fi
     ((total++))

@@ -80,7 +80,9 @@ public class Company implements Serializable {
      }
 
      public Collection<InventoryItemDetails> getInventoryDetails() {
-          return Collections.unmodifiableCollection(_inventoryItemDetails.values());
+          return _inventoryItemDetails.values().stream()
+          .filter(item -> item.getAmount() > 0)
+          .toList();
      }
 
      public InventoryItemDetails getInventoryDetail(Product product) {
