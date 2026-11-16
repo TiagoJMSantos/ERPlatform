@@ -24,6 +24,10 @@
 - [X] Implement the **Show product** operation.
 - [X] Implement the **Show products** operation.
 - [ ] Implement the **Search** operation.
+- Things to Consider:
+     - Maybe change the way products are organized and remove the NavigableMaps of category, origin and name...
+     - Maybe adding again the class SearchCriterion makes the code more extensible but also makes it slower?
+     - Adding SearchCriterion makes code search for more criteria like price, deliveryDate, etc...
 
 ## Customer Management Menu
 

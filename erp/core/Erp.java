@@ -156,14 +156,16 @@ class Erp implements Serializable {
    * @param tariff
    * @return
    */
-  public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, String categoryName, String country, double tariff) 
+  public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, 
+    String categoryName, String country, double tariff) 
     throws UnknownCategoryException {
       String nameString = name.trim().toLowerCase(Locale.ROOT);  
 
       if (!_productsByName.containsKey(nameString)) {
         Category category = Category.fromString(categoryName);
 
-        ImportedProduct newImportedProduct = new ImportedProduct(_nextProductId, name, basePrice, baseDeliveryTime, category, country, tariff);
+        ImportedProduct newImportedProduct = new ImportedProduct(_nextProductId, name, basePrice, 
+              baseDeliveryTime, category, country, tariff);
   
         _products.put(_nextProductId, newImportedProduct);
         _productsByName.put(nameString, newImportedProduct);
@@ -211,6 +213,18 @@ class Erp implements Serializable {
     return newPurchase;
   }
 
+  /**
+   * 
+   * @param companyId
+   * @param productId
+   * @param delta
+   * @param multiplier
+   * @throws InvalidPriceMultiplierException
+   * @throws InvalidStockChangingException
+   * @throws InvalidStockCreatingException
+   * @throws UnknownCompanyByIdException
+   * @throws UnknownProductByIdException
+   */
   public void updateStock(int companyId, int productId, int delta, double multiplier) 
   throws InvalidPriceMultiplierException, InvalidStockChangingException, 
       InvalidStockCreatingException, UnknownCompanyByIdException, 
@@ -224,7 +238,6 @@ class Erp implements Serializable {
   }
 
   // Getter Methods
-
   public List<Company> getCompanies() {
     List<Company> companies = new ArrayList<>(_companies.values());
     return Collections.unmodifiableList(companies);
