@@ -306,7 +306,7 @@ class Erp implements Serializable {
 
   /**
    * Finds a client by case-insensitive email.
-   * @param email client's email address
+   * @param email client's email address  
    * @return matching client
    * @throws UnknownClientByEmailException if no client has the email
    */

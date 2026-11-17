@@ -17,6 +17,7 @@ public abstract class Product implements Serializable {
      private final int _basePrice;
      private final int _baseDeliveryTime;
      private final Category _category;
+     // MAP with (CompanyID, InventoryItemDetails)
      private NavigableMap<Integer, InventoryItemDetails> _amountExisting;
 
      /**
@@ -38,7 +39,7 @@ public abstract class Product implements Serializable {
 
      /** @param inventoryItem inventory contribution to associate with this product */
      public void addProductAmount(InventoryItemDetails inventoryItem) {
-          this._amountExisting.put(inventoryItem.getAmount(), inventoryItem);
+          this._amountExisting.put(inventoryItem.getCompany().getCompanyId(), inventoryItem);
      }
 
      /** @return product identifier */
@@ -68,10 +69,9 @@ public abstract class Product implements Serializable {
 
      /** @return total units represented by the associated inventory details */
      public int getTotalUnits() {
-          if (_amountExisting.isEmpty()) {
-               return 0;
-          } 
-          return _amountExisting.keySet().stream().mapToInt(Integer::intValue).sum();
+          return _amountExisting.values().stream()
+          .mapToInt(InventoryItemDetails::getAmount)
+          .sum();
      }
 
      /** @return product recommended price */

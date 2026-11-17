@@ -35,6 +35,11 @@ public class InventoryItemDetails implements Serializable {
           return this._product;
      }
 
+     /** @return associated company */
+     public Company getCompany() {
+          return this._company;
+     }
+
      /** @return current selling price for one unit */
      public double price() {
           return _product.calculateRecommendedPrice() * _priceMultiplier;
