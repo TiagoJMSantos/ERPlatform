@@ -93,7 +93,7 @@ class Erp implements Serializable {
   
   */
   public int registerCompany(String name) throws DuplicateCompanyException {
-    String nameLower = name.trim().toLowerCase(Locale.ROOT);
+    String nameLower = name.trim();
 
     if (_companiesByName.containsKey(nameLower)) {
       throw new DuplicateCompanyException(name);
@@ -121,7 +121,7 @@ class Erp implements Serializable {
    * @throws DuplicateClientException if the email is already registered
    */
   public void registerClient(String name, String email) throws DuplicateClientException {
-    String clientEmail = email.trim().toLowerCase(Locale.ROOT);
+    String clientEmail = email.trim();
 
     if (_clients.containsKey(clientEmail)) {
       throw new DuplicateClientException(clientEmail);
@@ -145,7 +145,7 @@ class Erp implements Serializable {
    */
   public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName)
   throws UnknownCategoryException {  
-    String nameString = name.trim().toLowerCase(Locale.ROOT);  
+    String nameString = name.trim();  
     if (!_productsByName.containsKey(nameString)) {
       Category category = Category.fromString(categoryName);
 
@@ -182,7 +182,7 @@ class Erp implements Serializable {
   public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, 
     String categoryName, String country, double tariff) 
     throws UnknownCategoryException {
-      String nameString = name.trim().toLowerCase(Locale.ROOT);  
+      String nameString = name.trim();  
 
       if (!_productsByName.containsKey(nameString)) {
         Category category = Category.fromString(categoryName);
@@ -311,7 +311,7 @@ class Erp implements Serializable {
    * @throws UnknownClientByEmailException if no client has the email
    */
   public Client getClientByEmail(String email) throws UnknownClientByEmailException {
-    Client client = _clients.get(email.trim().toLowerCase(Locale.ROOT));
+    Client client = _clients.get(email.trim());
     if (client == null) {
         throw new UnknownClientByEmailException(email);
     }
