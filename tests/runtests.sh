@@ -16,6 +16,17 @@ total=0
 correct=0
 failures=()
 start_time=$SECONDS
+extra_total=0
+extra_correct=0
+extra_elapsed_ms=0
+extra_group_started=0
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+NC='\033[0m'
 
 now_ns() {
     date +%s%N
@@ -29,6 +40,16 @@ for input_file in "$TEST_DIR"/*.in; do
     [ -e "$input_file" ] || continue
 
     test_name="$(basename "${input_file%.in}")"
+    test_number=$((10#${test_name#I-}))
+    is_extra=0
+    if [ "$test_number" -ge 122 ] && [ "$test_number" -le 151 ]; then
+        is_extra=1
+        extra_total=$((extra_total + 1))
+        if [ "$extra_group_started" -eq 0 ]; then
+            echo -e "\n${CYAN}${BOLD}========== NOVOS 30 TESTES PRIVADOS (I-122..I-151) ==========${NC}"
+            extra_group_started=1
+        fi
+    fi
     output_file="$TEST_DIR/$test_name.outhyp"
     expected_file="$TEST_DIR/$test_name.expect"
     import_file="$TEST_DIR/$test_name.import"
@@ -51,6 +72,9 @@ for input_file in "$TEST_DIR"/*.in; do
 
     test_finished=$(now_ns)
     test_elapsed_ms=$(( (test_finished - test_started) / 1000000 ))
+    if [ "$is_extra" -eq 1 ]; then
+        extra_elapsed_ms=$((extra_elapsed_ms + test_elapsed_ms))
+    fi
 
     test_ok=1
     diff_file="$TEST_DIR/$test_name.diff"
@@ -83,11 +107,14 @@ for input_file in "$TEST_DIR"/*.in; do
     done < "$expected_file"
 
     if [ "$test_ok" -eq 1 ]; then
-        echo "  PASS  $test_name (${test_elapsed_ms} ms)"
+        echo -e "  ${GREEN}PASS${NC}  $test_name (${test_elapsed_ms} ms)"
         correct=$((correct + 1))
+        if [ "$is_extra" -eq 1 ]; then
+            extra_correct=$((extra_correct + 1))
+        fi
         rm -f "$diff_file"
     else
-        echo "  FAIL  $test_name (${test_elapsed_ms} ms)"
+        echo -e "  ${RED}FAIL${NC}  $test_name (${test_elapsed_ms} ms)"
         failures+=("$test_name")
         cp "$output_file" "/private/tmp/erplatform-$test_name.outhyp"
     fi

@@ -157,6 +157,39 @@ Uma linha `@ORDER:primeiro<<<segundo` exige que `primeiro` apareça antes de
      `z@example.com`; exige que `Alpha` apareça primeiro, provando a ordenação
      lexicográfica pelo nome e não pelo email.
 
+## 30 testes privados adaptados
+
+122. Abre e fecha sequencialmente os quatro menus de gestão.
+123. Verifica as listagens vazias de empresas, produtos e clientes.
+124. Importa um estado completo e lista empresas, produtos e clientes.
+125. Tenta abrir um ficheiro inexistente.
+126. Testa nomes de empresa duplicados sem distinção entre maiúsculas e minúsculas.
+127. Testa emails de cliente duplicados sem distinção entre maiúsculas e minúsculas.
+128. Testa nomes de produto duplicados sem distinção entre maiúsculas e minúsculas.
+129. Regista produto nacional e importado e consulta ambos.
+130. Consulta IDs inexistentes nos menus de empresas, produtos e clientes.
+131. Rejeita um produto inválido e confirma que o registo seguinte recebe ID 1.
+132. Pesquisa produto por nome ignorando maiúsculas e minúsculas.
+133. Pesquisa produto por categoria ignorando maiúsculas e minúsculas.
+134. Pesquisa produto importado pela origem.
+135. Lista o inventário positivo de uma empresa importada.
+136. Faz a empresa começar a disponibilizar um produto novo.
+137. Remove exatamente todo o stock e confirma que deixa de aparecer.
+138. Rejeita uma redução que criaria stock negativo.
+139. Rejeita um factor multiplicativo negativo.
+140. Verifica ordenação de três clientes por nome, não por email.
+141. Verifica o desempate de clientes com o mesmo nome pelo email.
+142. Regista vários produtos e consulta-os na mesma sessão.
+143. Confirma que IDs de produtos continuam depois de um import.
+144. Confirma o preço recomendado nacional quando o stock total é elevado.
+145. Consulta várias entidades importadas em sequência.
+146. Exercita a opção Guardar ficheiro sem associação inicial.
+147. Mantém o estado registado quando uma abertura falha.
+148. Avança a data várias vezes e consulta cada resultado.
+149. Percorre todos os menus depois de importar um estado completo.
+150. Faz uma pesquisa sem resultados e depois uma pesquisa válida.
+151. Rejeita uma alteração de inventário e mantém o menu operacional.
+
 Estes testes não definem um limite artificial de tempo. O runner mostra a
 duração de cada caso em milissegundos para permitir comparar regressões de
 desempenho entre versões.
