@@ -1,6 +1,6 @@
 package erp.core.product;
 /** A product whose recommended price includes an import tariff. */
-public class ImportedProduct extends Product {
+public class ImportedProduct extends Product implements CountryOriginProvider {
      private final String _country;
      private final double _tariff;
      private final int _internationalDeliveryTime;
@@ -26,6 +26,7 @@ public class ImportedProduct extends Product {
      }
 
      /** @return country of origin */
+     @Override 
      public String getOriginCountry() {
           return this._country;
      }

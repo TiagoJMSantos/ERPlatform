@@ -2,7 +2,6 @@ package erp.app.company;
 
 import erp.app.exception.CompanyRegistrationFailedException;
 import erp.core.ErpManager;
-import erp.core.exception.DuplicateCompanyException;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
@@ -31,7 +30,7 @@ class DoRegisterCompany extends Command<ErpManager> {
     try {
       int id = _receiver.registerCompany(name);
       _display.popup(Message.registrationSuccessful(id));
-    } catch (DuplicateCompanyException e) {
+    } catch (IllegalArgumentException e) {
       throw new CompanyRegistrationFailedException(name);
     }
 

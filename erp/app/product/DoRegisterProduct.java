@@ -59,7 +59,7 @@ class DoRegisterProduct extends Command<ErpManager> {
       };
 
       _display.popup(Message.registrationSuccessful(id));
-    } catch (UnknownCategoryException err) {
+    } catch (UnknownCategoryException | IllegalArgumentException err) {
       throw new ProductRegistrationFailedException(name);
     }      
   }

@@ -76,10 +76,11 @@ public class Company implements Serializable {
       * @throws InvalidStockChangingException if an existing stock would become negative
       * @throws InvalidStockCreatingException if a new item is created with negative stock
       */
-     public void changeProductDetails(Product product, int stockDelta, double newMultiplier)
-      throws InvalidPriceMultiplierException, InvalidStockChangingException, 
-      InvalidStockCreatingException {
-          if (newMultiplier < 0)
+     public void changeProductDetails(Product product, int stockDelta, 
+     double newMultiplier) throws 
+     InvalidPriceMultiplierException, InvalidStockChangingException, 
+     InvalidStockCreatingException {
+          if (!(newMultiplier > 0))
                throw new InvalidPriceMultiplierException("" + newMultiplier);
 
           int prodId = product.getId();
@@ -87,13 +88,16 @@ public class Company implements Serializable {
           if (_inventoryItemDetails.containsKey(prodId)) {
                InventoryItemDetails inventoryItem = _inventoryItemDetails.get(prodId);
 
+               if (inventoryItem.getAmount() == 0 && stockDelta <= 0)
+                    throw new InvalidStockCreatingException("" + stockDelta);
+
                if (inventoryItem.getAmount() + stockDelta < 0)
                     throw new InvalidStockChangingException("" + stockDelta);
-
+               
                inventoryItem.changeAmount(stockDelta);
                inventoryItem.changeMultiplier(newMultiplier);
           } else {
-               if (stockDelta < 0) {
+               if (stockDelta <= 0) {
                     throw new InvalidStockCreatingException("" + stockDelta);
                } 
 

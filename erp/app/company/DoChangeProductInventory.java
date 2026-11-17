@@ -48,7 +48,8 @@ class DoChangeProductInventory extends Command<ErpManager> {
       throw new UnknownCompanyKeyException(companyId);
     } catch (UnknownProductByIdException e) {
       throw new UnknownProductKeyException(productId);
-    } catch (InvalidPriceMultiplierException | InvalidStockChangingException | InvalidStockCreatingException e) {
+    } catch (InvalidPriceMultiplierException |
+       InvalidStockChangingException | InvalidStockCreatingException e) {
       _display.popup(Message.cannotChangeInventory(productId));
     }
   }

@@ -50,6 +50,9 @@ for input_file in "$TEST_DIR"/*.in; do
             extra_group_started=1
         fi
     fi
+    if [ "$test_number" -eq 152 ]; then
+        echo -e "\n${YELLOW}${BOLD}========== DATAS E SERIALIZAÇÃO (I-152..I-172) ==========${NC}"
+    fi
     output_file="$TEST_DIR/$test_name.outhyp"
     expected_file="$TEST_DIR/$test_name.expect"
     import_file="$TEST_DIR/$test_name.import"
@@ -123,7 +126,7 @@ for input_file in "$TEST_DIR"/*.in; do
 done
 
 # Remove only artefacts created by these tests.
-rm -f "$TEST_DIR"/personal-save-*.dat "$TEST_DIR"/saved*
+rm -f "$PROJECT_DIR"/personal-*.dat "$TEST_DIR"/personal-save-*.dat "$TEST_DIR"/saved*
 
 failed=$((total - correct))
 elapsed=$((SECONDS - start_time))

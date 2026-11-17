@@ -5,6 +5,7 @@ import erp.core.client.*;
 import erp.core.company.*;
 import erp.core.product.*;
 import erp.core.purchase.*;
+import erp.core.SearchCriterion.*;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -38,26 +39,19 @@ class Erp implements Serializable {
   private int date;
 
   // Company Data Structure & Structure for name to facilitate search by name
-  private NavigableMap<Integer, Company> _companies;
+  private NavigableMap<Integer, Company> _companies; // (CompanyID, Company)
   private Map<String, Company> _companiesByName;
   // Client Data Structure
   private Map<String, Client> _clients; // Clients by Email
-  private NavigableSet<Client> _clientsByName;  
-  // Products Data Structure & Structures to facilitate search by different filters
+  private NavigableSet<Client> _clientsByName;
+  // Products Data Structure (ProductID, Product)
   private NavigableMap<Integer, Product> _products;
-
-  // VERIFICAR SE É O TIPO DE ESTRUTURA A MANTER!!!
-
-  private Map<String, Product> _productsByName;
-  private Map<Category, NavigableMap<Integer, Product>> _productsByCategory;
-  private Map<String, NavigableMap<Integer, Product>> _productsByOrigin;
   // Purchase Data Structure
-  private NavigableMap<Integer, Purchase> _purchases;
-  // Category Data Structure
+  private NavigableMap<Integer, Purchase> _purchases; // (PurchaseID, Purchase)
   // private Collection<TransportModality> _modalities;
   // private Collection<Service> _services;
   // private Collection<BuyStrategy> _strategies;
-  // private Collection<ProductSearchCriterion> _searchCriterion;
+  private Map<String, ProductSearchCriterion> _searchCriteria; // (Term, SearchCriterion)
   // private ChangeTracker _changeTracker;
   // private TimeManager _timeManager;
 
@@ -77,11 +71,15 @@ class Erp implements Serializable {
     );
 
     this._products = new TreeMap<>();
-    this._productsByName = new HashMap<>();
-    this._productsByCategory = new HashMap<>();
-    this._productsByOrigin = new HashMap<>();
 
     this._purchases = new TreeMap<>();
+
+    _searchCriteria = new HashMap<>();
+
+    _searchCriteria.put("NOME", new NameSearchCriterion());
+    _searchCriteria.put("CATEGORIA", new CategorySearchCriterion());
+    _searchCriteria.put("ORIGEM", new OriginSearchCriterion());
+
   }
 
   // Register methods
@@ -92,12 +90,11 @@ class Erp implements Serializable {
    * @return Id
   
   */
-  public int registerCompany(String name) throws DuplicateCompanyException {
+  public int registerCompany(String name) throws IllegalArgumentException {
     String nameLower = name.trim();
 
-    if (_companiesByName.containsKey(nameLower)) {
-      throw new DuplicateCompanyException(name);
-    }
+    if (name == null || name.trim().isEmpty())
+      throw new IllegalArgumentException("Company name given by user is not valid for registration");
     
     Company newCompany = new Company(_nextCompanyId, name);
     _companies.put(_nextCompanyId, newCompany);
@@ -120,8 +117,12 @@ class Erp implements Serializable {
    * @param email client's email address
    * @throws DuplicateClientException if the email is already registered
    */
-  public void registerClient(String name, String email) throws DuplicateClientException {
-    String clientEmail = email.trim();
+  public void registerClient(String name, String email) 
+  throws DuplicateClientException, IllegalArgumentException {
+    String clientEmail = email.trim().toLowerCase(Locale.ROOT);
+
+    if(name.trim().isEmpty() || clientEmail.isEmpty())
+      throw new IllegalArgumentException("Given arguments are invalid to use to register the Client in the System");
 
     if (_clients.containsKey(clientEmail)) {
       throw new DuplicateClientException(clientEmail);
@@ -142,29 +143,23 @@ class Erp implements Serializable {
    * @param categoryName product category name
    * @return assigned product identifier, or {@code -1} when the name exists
    * @throws UnknownCategoryException if the category is not recognized
+   * @throws IllegalArgumentException if any argument is not valid
    */
-  public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName)
-  throws UnknownCategoryException {  
-    String nameString = name.trim();  
-    if (!_productsByName.containsKey(nameString)) {
-      Category category = Category.fromString(categoryName);
+  public int registerNationalProduct(String name, int basePrice,
+  int baseDeliveryTime, String categoryName) 
+  throws UnknownCategoryException, IllegalArgumentException {  
 
-      NationalProduct newNationalProduct = new NationalProduct(_nextProductId, name, basePrice, baseDeliveryTime, category);
-
-      _products.put(_nextProductId, newNationalProduct);
-      _productsByName.put(nameString, newNationalProduct);
-
-      NavigableMap<Integer, Product> innerMap = _productsByCategory.get(category);
-      if (innerMap == null) {
-        innerMap = new TreeMap<>();
-        _productsByCategory.put(category, innerMap);
-      }
-      innerMap.put(_nextProductId, newNationalProduct);
-
-      _nextProductId++;
-      return _nextProductId - 1;
+    if (name == null || name.trim().isEmpty() || basePrice <= 0 || baseDeliveryTime < 0) {
+      throw new IllegalArgumentException("Invalid product attributes");
     }
-    return -1;
+
+    Category category = Category.fromString(categoryName);
+    NationalProduct product = new NationalProduct(_nextProductId, name, basePrice, baseDeliveryTime, category);
+    
+    _products.put(_nextProductId, product);
+
+    return _nextProductId++;
+
   }
   
   /**
@@ -178,44 +173,44 @@ class Erp implements Serializable {
    * @param tariff customs tariff percentage
    * @return assigned product identifier, or {@code -1} when the name exists
    * @throws UnknownCategoryException if the category is not recognized
+   * @throws IllegalArgumentException if any argument is not valid
    */
   public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, 
-    String categoryName, String country, double tariff) 
-    throws UnknownCategoryException {
-      String nameString = name.trim();  
+  String categoryName, String country, double tariff) 
+  throws UnknownCategoryException, IllegalArgumentException {
 
-      if (!_productsByName.containsKey(nameString)) {
-        Category category = Category.fromString(categoryName);
+    if (name == null || name.trim().isEmpty() || basePrice <= 0 || baseDeliveryTime < 0
+    || country == null || country.trim().isEmpty() || tariff < 0) {
+      throw new IllegalArgumentException("Invalid imported product attributes");
+    }
 
-        ImportedProduct newImportedProduct = new ImportedProduct(_nextProductId, name, basePrice, 
-              baseDeliveryTime, category, country, tariff);
-  
-        _products.put(_nextProductId, newImportedProduct);
-        _productsByName.put(nameString, newImportedProduct);
-  
-        NavigableMap<Integer, Product> innerMap = _productsByCategory.get(category);
-        if (innerMap == null) {
-          innerMap = new TreeMap<>();
-          _productsByCategory.put(category, innerMap);
-        }
-        innerMap.put(_nextProductId, newImportedProduct);
-  
-        NavigableMap<Integer, Product> innerMapOrigin = _productsByOrigin.get(country);
-        if (innerMapOrigin == null) {
-          innerMapOrigin = new TreeMap<>();
-          _productsByOrigin.put(country, innerMapOrigin);
-        }
-        innerMapOrigin.put(_nextProductId, newImportedProduct);
+    Category category = Category.fromString(categoryName);
+    ImportedProduct product = new ImportedProduct(_nextProductId, name, 
+      basePrice, baseDeliveryTime, category, country, tariff);
 
-        _nextProductId++;
-        return _nextProductId - 1;
-      }
-      return -1;
+    _products.put(_nextProductId, product);
+
+    return _nextProductId++;
+
   }
 
+  /**
+   * Registers new Search Criterion in ERP criterions map, based on the key(example: "NAME") and the
+   * Criterion used to filter the outcome
+   * @param key
+   * @param criterion
+   * @throws DuplicateCriterionException
+   */
+  public void registerSearchCriterion(String key, 
+  ProductSearchCriterion criterion)
+  throws DuplicateCriterionException {
+    if (!_searchCriteria.containsKey(key))
+      throw new DuplicateCriterionException(key);
+    _searchCriteria.put(key.trim().toUpperCase(), criterion);
+  }
 
-
-  /** Registers a completed purchase in the ERP state. @param purchase purchase to register */
+  /** Registers a completed purchase in the ERP state. 
+   * @param purchase purchase to register */
   public void registerPurchase(Purchase purchase) {
     
   }
@@ -246,7 +241,8 @@ class Erp implements Serializable {
    * @throws UnknownCompanyByIdException
    * @throws UnknownProductByIdException
    */
-  public void updateStock(int companyId, int productId, int delta, double multiplier) 
+  public void updateStock(int companyId, int productId, 
+    int delta, double multiplier) 
   throws InvalidPriceMultiplierException, InvalidStockChangingException, 
       InvalidStockCreatingException, UnknownCompanyByIdException, 
       UnknownProductByIdException  {
@@ -274,6 +270,31 @@ class Erp implements Serializable {
   /** @return all registered clients */
   public Collection<Client> getClients() {
     return Collections.unmodifiableCollection(_clientsByName);
+  }
+
+  /**
+   * Returns a list with the products that are aligned with the 
+   * criterion used to search and filter products
+   * @param criteria
+   * @param term
+   * @return 
+   * @throws UnknownSearchCriterionException
+   */
+  public List<Product> searchProducts(String criteria,
+    String term) throws UnknownSearchCriterionException {
+
+    ProductSearchCriterion criterion = _searchCriteria.get(criteria);
+
+    if (criterion == null)
+      throw new UnknownSearchCriterionException(term);
+
+    return _products.values().stream().filter(prod -> 
+      criterion.matches(prod, term)).toList();
+
+  }
+
+  public boolean checkCriterion(String criterion) {
+    return criterion != null && _searchCriteria.containsKey(criterion);
   }
 
   /**
@@ -310,7 +331,8 @@ class Erp implements Serializable {
    * @return matching client
    * @throws UnknownClientByEmailException if no client has the email
    */
-  public Client getClientByEmail(String email) throws UnknownClientByEmailException {
+  public Client getClientByEmail(String email) 
+  throws UnknownClientByEmailException {
     Client client = _clients.get(email.trim());
     if (client == null) {
         throw new UnknownClientByEmailException(email);
@@ -339,7 +361,8 @@ class Erp implements Serializable {
    * @throws UnrecognizedEntryException if some entry is not correct
    * @throws IOException if there is an IO erro while processing the text file
    **/
-  void importFile(ErpManager erpManager, String filename) throws UnrecognizedEntryException, IOException
+  void importFile(ErpManager erpManager, String filename) 
+  throws UnrecognizedEntryException, IOException
                        /* FIXME maybe other exceptions */ {
     Parser parser = new Parser(erpManager);
     parser.parseFile(filename);

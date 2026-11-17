@@ -42,7 +42,9 @@ public class InventoryItemDetails implements Serializable {
 
      /** @return current selling price for one unit */
      public double price() {
-          return _product.calculateRecommendedPrice() * _priceMultiplier;
+          double recommendedPrice = _product.calculateRecommendedPrice();
+          return Math.round(recommendedPrice * _priceMultiplier * 100) / 100.0;
+
      }
 
      /** @param delta amount to add to the available stock */

@@ -69,7 +69,7 @@ class Parser {
                     default:
                          throw new UnrecognizedEntryException("Entrada inválida: " + line);
                }
-          } catch (DuplicateCompanyException | DuplicateClientException | 
+          } catch (DuplicateClientException | 
           UnknownCategoryException | NumberFormatException 
           | InvalidPriceMultiplierException | InvalidStockChangingException |
           InvalidStockCreatingException | UnknownCompanyByIdException
@@ -83,44 +83,52 @@ class Parser {
      private void checkCorrectNumberOfFields(String[] components, int expectedSize, String line)
      throws UnrecognizedEntryException {
           if (components.length != expectedSize)
-               throw new UnrecognizedEntryException("Número inválido de campos (" + components.length + ") na linha: " + line);
+               throw new UnrecognizedEntryException("Número inválido de campos ("
+               + components.length + ") na linha: " + line);
      }
      
      // COMPANY:nome
-     private void parseCompany(String[] components, String line) throws UnrecognizedEntryException, DuplicateCompanyException {
+     private void parseCompany(String[] components, String line) 
+     throws UnrecognizedEntryException {
           checkCorrectNumberOfFields(components, 2, line);
           _manager.registerCompany(components[1]);
      }
      
      // IMPORTED:nome:prec¸oBase:categoria:prazo:paisOrigem:taxa
-     private void parseImported(String[] components, String line) throws UnrecognizedEntryException, UnknownCategoryException {
+     private void parseImported(String[] components, String line) 
+     throws UnrecognizedEntryException, UnknownCategoryException {
           checkCorrectNumberOfFields(components, 7, line);
           int amount = Integer.valueOf(components[2]);
           int baseDeliveryTime = Integer.valueOf(components[4]);
           double tariff = Double.valueOf(components[6]);
-          _manager.registerImportedProduct(components[1], amount, baseDeliveryTime, components[3],
+          _manager.registerImportedProduct(components[1], amount, 
+               baseDeliveryTime, components[3],
           components[5], tariff);
      }
      
      
      // NATIONAL:nome:prec¸oBase:categoria:prazo
-     private void parseNational(String[] components, String line) throws UnrecognizedEntryException, UnknownCategoryException {
+     private void parseNational(String[] components, String line) 
+     throws UnrecognizedEntryException, UnknownCategoryException {
           checkCorrectNumberOfFields(components, 5, line);
           int amount = Integer.valueOf(components[2]);
           int baseDeliveryTime = Integer.valueOf(components[4]);
-          _manager.registerNationalProduct(components[1], amount, baseDeliveryTime, components[3]);
+          _manager.registerNationalProduct(components[1], 
+               amount, baseDeliveryTime, components[3]);
      }
      
      // CLIENT:nome:email
      // IMPLEMENT MORE EXCEPTIONS ---
-     private void parseClient(String[] components, String line) throws UnrecognizedEntryException, DuplicateClientException {
+     private void parseClient(String[] components, String line) 
+     throws UnrecognizedEntryException, DuplicateClientException {
           checkCorrectNumberOfFields(components, 3, line);
           _manager.registerClient(components[1], components[2]);
      }
      
      // SUPPLY:idEmpresa:idProduto:unidades:factor 
      // IMPLEMENT MORE EXCEPTIONS ---
-     private void parseSupply(String[] components, String line) throws UnrecognizedEntryException, 
+     private void parseSupply(String[] components, String line) 
+     throws UnrecognizedEntryException, 
      InvalidPriceMultiplierException, InvalidStockChangingException, 
      InvalidStockCreatingException, UnknownCompanyByIdException,
      UnknownProductByIdException {
@@ -134,7 +142,8 @@ class Parser {
      
      // RATE:modalidade:custo:dias;
      // IMPLEMENT MORE EXCEPTIONS
-     private void parseRate(String[] components, String line) throws UnrecognizedEntryException {
+     private void parseRate(String[] components, String line) 
+     throws UnrecognizedEntryException {
           checkCorrectNumberOfFields(components, 4, line);
           int cost = Integer.valueOf(components[2]);
           int days = Integer.valueOf(components[3]);

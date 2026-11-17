@@ -38,7 +38,7 @@ class DoRegisterClient extends Command<ErpManager> {
     try {
       _receiver.registerClient(name, email);
       _display.popup(Message.registrationSuccessful(email));
-    } catch (DuplicateClientException e) {
+    } catch (DuplicateClientException | IllegalArgumentException e) {
       throw new ClientRegistrationFailedException(name, email);
     }
 

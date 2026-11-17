@@ -26,25 +26,29 @@ public class ErpManager implements Serializable {
   // Register objects called in the app directory
 
   /** @see Erp#registerCompany(String) */
-  public int registerCompany(String name) throws DuplicateCompanyException {
+  public int registerCompany(String name) throws IllegalArgumentException {
     return _erp.registerCompany(name);
   }
 
   /** @see Erp#registerClient(String, String) */
-  public void registerClient(String name, String email) throws DuplicateClientException {
+  public void registerClient(String name, String email) 
+  throws DuplicateClientException, IllegalArgumentException {
     _erp.registerClient(name, email);
   }
 
   /** @see Erp#registerNationalProduct(String, int, int, String) */
-  public int registerNationalProduct(String name, int basePrice, int baseDeliveryTime, String categoryName) 
-  throws UnknownCategoryException{
+  public int registerNationalProduct(String name, int basePrice, 
+    int baseDeliveryTime, String categoryName) 
+  throws UnknownCategoryException, IllegalArgumentException {
     return _erp.registerNationalProduct(name, basePrice, baseDeliveryTime, categoryName);
   }
 
   /** @see Erp#registerImportedProduct(String, int, int, String, String, double) */
-  public int registerImportedProduct(String name, int basePrice, int baseDeliveryTime, String categoryName, String country, double tariff) 
-  throws UnknownCategoryException{
-    return _erp.registerImportedProduct(name, basePrice, baseDeliveryTime, categoryName, country, tariff);
+  public int registerImportedProduct(String name, int basePrice, 
+    int baseDeliveryTime, String categoryName, String country, double tariff) 
+  throws UnknownCategoryException, IllegalArgumentException {
+    return _erp.registerImportedProduct(name, basePrice, 
+      baseDeliveryTime, categoryName, country, tariff);
   }
 
   // UPDATERS
@@ -65,17 +69,20 @@ public class ErpManager implements Serializable {
   }
 
   /** @see Erp#getCompanyById(int) */
-  public Company getCompanyById(int id) throws UnknownCompanyByIdException {
+  public Company getCompanyById(int id) 
+  throws UnknownCompanyByIdException {
     return _erp.getCompanyById(id);
   }
 
   /** @see Erp#getCompanyProducts(int) */
-  public List<InventoryItemDetails> getCompanyProducts(int id) throws UnknownCompanyByIdException {
+  public List<InventoryItemDetails> getCompanyProducts(int id) 
+  throws UnknownCompanyByIdException {
     return _erp.getCompanyProducts(id);
   }
 
   /** @see Erp#getClientByEmail(String) */
-  public Client getClientByEmail(String email) throws UnknownClientByEmailException {
+  public Client getClientByEmail(String email) 
+  throws UnknownClientByEmailException {
     return _erp.getClientByEmail(email);
   }
 
@@ -87,6 +94,15 @@ public class ErpManager implements Serializable {
   /** @return all registered products */
   public List<Product> getProducts() {
     return _erp.getProducts();
+  }
+
+  public List<Product> searchProducts(String criterion, String term)
+  throws UnknownSearchCriterionException {
+    return _erp.searchProducts(criterion, term);
+  }
+
+  public boolean checkCriterion(String criterion) {
+    return _erp.checkCriterion(criterion);
   }
 
   /** @see Erp#getProductById(int) */
@@ -117,7 +133,8 @@ public class ErpManager implements Serializable {
    * @throws MissingFileAssociationException if the current library does not have a file.
    * @throws IOException if there is some error while serializing the state of the network to disk.
    **/
-  public void saveAs(String filename) throws MissingFileAssociationException, IOException {
+  public void saveAs(String filename) 
+  throws MissingFileAssociationException, IOException {
     //FIXME implement method
   }
 

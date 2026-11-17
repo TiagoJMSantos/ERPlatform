@@ -190,6 +190,35 @@ Uma linha `@ORDER:primeiro<<<segundo` exige que `primeiro` apareça antes de
 150. Faz uma pesquisa sem resultados e depois uma pesquisa válida.
 151. Rejeita uma alteração de inventário e mantém o menu operacional.
 
+## Testes de datas e serialização
+
+Os testes de reabertura são deliberadamente executados em pares: o primeiro
+guarda um ficheiro e o seguinte começa sem `import`, abrindo esse ficheiro.
+Assim, não podem passar apenas porque o estado permaneceu em memória. Devem ser
+executados pela suite completa, pela ordem numérica.
+
+152. Avança um dia e confirma a data 2.
+153. Avança dez dias e confirma a data 11.
+154. Faz dois avanços consecutivos e confirma a data acumulada.
+155. Consulta a data inicial e testa um avanço de 365 dias.
+156. Faz três avanços unitários na mesma sessão.
+157. Testa um avanço de 30 dias.
+158. Tenta guardar uma aplicação sem ficheiro associado e verifica o pedido de nome.
+159. Guarda um produto nacional num ficheiro.
+160. Abre o ficheiro criado no teste anterior sem importar estado inicial.
+161. Guarda um cliente num ficheiro.
+162. Abre o ficheiro do cliente sem importar estado inicial.
+163. Guarda uma empresa com inventário num ficheiro.
+164. Abre o ficheiro da empresa e confirma o inventário persistido.
+165. Guarda empresa, cliente e produto num único ficheiro.
+166. Abre o estado combinado sem importar dados iniciais.
+167. Guarda produtos nacionais e importados num ficheiro.
+168. Abre o ficheiro e confirma ambos os tipos de produto.
+169. Regista cliente e produto localmente e guarda-os.
+170. Abre o ficheiro criado no teste anterior e lista cliente e produto.
+171. Avança a data e guarda um estado completo.
+172. Abre o estado criado no teste anterior e confirma a data persistida.
+
 Estes testes não definem um limite artificial de tempo. O runner mostra a
 duração de cada caso em milissegundos para permitir comparar regressões de
 desempenho entre versões.
