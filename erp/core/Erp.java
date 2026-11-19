@@ -253,6 +253,23 @@ class Erp implements Serializable {
 
   }
 
+  public Basket getOrCreateBasket(String clientEmail, int companyId)
+    throws UnknownClientByEmailException, UnknownCompanyByIdException {
+
+    Client client = getClientByEmail(clientEmail);
+    Company company = getCompanyById(companyId);
+
+    return client.getOrCreateBasket(company);
+  }
+
+  public boolean hasBasket(String clientEmail, int companyId) 
+    throws UnknownClientByEmailException, UnknownCompanyByIdException {
+    
+    Client client = getClientByEmail(clientEmail);
+    Company company = getCompanyById(companyId);
+    return client.hasBasket(company);
+  }
+
   // Getter Methods
   /** @return companies ordered by their identifiers */
   public List<Company> getCompanies() {

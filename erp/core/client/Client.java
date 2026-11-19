@@ -2,8 +2,10 @@ package erp.core.client;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.Map;
+import java.util.HashMap;
 
 import erp.core.Basket;
+import erp.core.company.Company;
 
 /** Represents a client registered in the ERP system. */
 public class Client implements Serializable, Comparable<Client> {
@@ -15,8 +17,6 @@ public class Client implements Serializable, Comparable<Client> {
      private final String _name;
      private double _moneySpent;
      private Map<Integer, Basket> _baskets;
-     //private List<Notification> _notifications;
-     //private ChangeTracker _changeTracker;
 
      /**
       * Creates a client.
@@ -27,6 +27,7 @@ public class Client implements Serializable, Comparable<Client> {
           this._email = email;
           this._name = name;
           this._moneySpent = 0;
+          this._baskets = new HashMap<>();
      }
 
      /** @return client's email address */
@@ -39,18 +40,14 @@ public class Client implements Serializable, Comparable<Client> {
           return this._name;
      }
 
-     /*
-     public List<Notification> consumeNotifications() {
-          return Collections.unmodifiableList(List<Notification>);
-     }
+     public Basket getOrCreateBasket( Company company) {
+          Basket basket = _baskets.get(company.getCompanyId());
+          if (basket == null) {
+               basket = new Basket(this, company);
+               _baskets.put(company.getCompanyId(), basket);
+          }
 
-     public void addNotification(Notification notification) {
-     
-     }
-     */
-
-     void addMoneySpent(double amount) {
-
+          return basket;
      }
 
      /** @return email, name and amount spent in display format */
@@ -66,5 +63,9 @@ public class Client implements Serializable, Comparable<Client> {
           if (cmp != 0)
                return cmp;
           return String.CASE_INSENSITIVE_ORDER.compare(this._email, other._email);
+     }
+
+     public boolean hasBasket(Company company) {
+          return _baskets.containsKey(company.getCompanyId());
      }
 }

@@ -64,6 +64,16 @@ public class ErpManager implements Serializable {
     return id;
   }
 
+  public Basket getOrCreateBasket(String clientEmail, int companyId)
+    throws UnknownClientByEmailException, UnknownCompanyByIdException {
+    
+    if (!_erp.hasBasket(clientEmail, companyId)) {
+      _changed = true;
+    }
+    
+    return _erp.getOrCreateBasket(clientEmail, companyId);
+  }
+
   // UPDATERS
 
   /** @see Erp#updateStock(int, int, int, double) */
