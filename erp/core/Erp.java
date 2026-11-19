@@ -65,10 +65,7 @@ class Erp implements Serializable {
     this._companiesByName = new HashMap<>();
 
     this._clients = new HashMap<>();
-    this._clientsByName = new TreeSet<>(Comparator
-      .comparing(Client::getClientsName, String.CASE_INSENSITIVE_ORDER)
-      .thenComparing(Client::getClientsEmail, String.CASE_INSENSITIVE_ORDER)
-    );
+    this._clientsByName = new TreeSet<>();
 
     this._products = new TreeMap<>();
 

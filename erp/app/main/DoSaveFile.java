@@ -2,7 +2,9 @@ package erp.app.main;
 
 import erp.core.ErpManager;
 import pt.tecnico.uilib.menus.Command;
-//FIXME maybe import classes
+import java.io.IOException;
+import erp.core.exception.MissingFileAssociationException;
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Saves the current state of the application to a file using the serialization
@@ -18,6 +20,20 @@ class DoSaveFile extends Command<ErpManager> {
 
   @Override
   protected final void execute() {
-    //FIXME implement command
+    try {
+      if (!_receiver.hasAssociatedFile()) {
+        Form form = new Form();
+        form.addStringField("filename", Prompt.newSaveAs());
+        form.parse();
+      
+        String filename = form.stringField("filename");
+        _receiver.saveAs(filename);
+      } else if (_receiver.hasChanged()) {
+        _receiver.save();
+      }
+    } catch (MissingFileAssociationException | IOException e) {
+      e.printStackTrace();
+    }
+    
   }
 }

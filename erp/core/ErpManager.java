@@ -26,32 +26,42 @@ public class ErpManager implements Serializable {
   /** Flag that indicates if the system's state has changed after the last save. */
   private boolean _changed = false;
 
+  /** Save file name. */
+  private String _saveFile = null;
+
   // Register objects called in the app directory
 
   /** @see Erp#registerCompany(String) */
   public int registerCompany(String name) throws IllegalArgumentException {
-    return _erp.registerCompany(name);
+    int id =  _erp.registerCompany(name);
+    _changed = true;
+    return id;
   }
 
   /** @see Erp#registerClient(String, String) */
   public void registerClient(String name, String email) 
   throws DuplicateClientException, IllegalArgumentException {
     _erp.registerClient(name, email);
+    _changed = true;
   }
 
   /** @see Erp#registerNationalProduct(String, int, int, String) */
   public int registerNationalProduct(String name, int basePrice, 
     int baseDeliveryTime, String categoryName) 
   throws UnknownCategoryException, IllegalArgumentException {
-    return _erp.registerNationalProduct(name, basePrice, baseDeliveryTime, categoryName);
+    int id = _erp.registerNationalProduct(name, basePrice, baseDeliveryTime, categoryName);
+    _changed = true;
+    return id;
   }
 
   /** @see Erp#registerImportedProduct(String, int, int, String, String, double) */
   public int registerImportedProduct(String name, int basePrice, 
     int baseDeliveryTime, String categoryName, String country, double tariff) 
   throws UnknownCategoryException, IllegalArgumentException {
-    return _erp.registerImportedProduct(name, basePrice, 
+    int id = _erp.registerImportedProduct(name, basePrice, 
       baseDeliveryTime, categoryName, country, tariff);
+    _changed = true;
+    return id;
   }
 
   // UPDATERS
@@ -62,6 +72,7 @@ public class ErpManager implements Serializable {
       InvalidStockCreatingException, UnknownCompanyByIdException, 
       UnknownProductByIdException {
     _erp.updateStock(companyId, productId, delta, multiplier);
+    _changed = true;
   }
 
     /** @see Erp#advanceDate(int) */
@@ -129,6 +140,11 @@ public class ErpManager implements Serializable {
     return _erp.getProductById(id);
   }
 
+  /** @return true if there is associated a save file, false if not */
+  public boolean hasAssociatedFile() {
+    return _saveFile != null && !_saveFile.isEmpty();
+  }
+
   // --- persistence -------------------------------------------------------
 
   /**
@@ -140,7 +156,11 @@ public class ErpManager implements Serializable {
    * @throws IOException if there is some error while serializing the state of the network to disk.
    **/
   public void save() throws MissingFileAssociationException, IOException {
-    //FIXME implement method
+    if (_saveFile == null || _saveFile.isEmpty()) {
+      throw new MissingFileAssociationException();
+    }
+
+    saveAs(_saveFile);
   }
 
   /**
@@ -154,7 +174,17 @@ public class ErpManager implements Serializable {
    **/
   public void saveAs(String filename) 
   throws MissingFileAssociationException, IOException {
-    //FIXME implement method
+    if (filename == null || filename.isEmpty())
+      throw new MissingFileAssociationException();
+
+    try (ObjectOutputStream oos = new ObjectOutputStream(
+        new BufferedOutputStream(new FileOutputStream(filename)))) {
+
+      oos.writeObject(_erp);
+      _saveFile = filename;
+      _changed = false;
+      
+    }
   }
 
   /**
@@ -167,12 +197,14 @@ public class ErpManager implements Serializable {
    *         an error while processing this file.
    **/
   public void load(String filename) throws UnavailableFileException {
-    try {
-      if (filename != null && !filename.isEmpty())
-        _erp.importFile(this, filename);
-    } catch (IOException | UnrecognizedEntryException e) {
-      throw new UnavailableFileException(filename);
-    }
+    try (ObjectInputStream ois = new ObjectInputStream(
+          new BufferedInputStream(new FileInputStream(filename)))) {
+    _erp = (Erp) ois.readObject();
+    _saveFile = filename;
+    _changed = false;
+  } catch (IOException | ClassNotFoundException e) {
+    throw new UnavailableFileException(filename);
+  }
   }
 
   /**
@@ -185,8 +217,10 @@ public class ErpManager implements Serializable {
    **/
   public void importFile(String filename) throws ImportFileException {
     try {
-      if (filename != null && !filename.isEmpty())
+      if (filename != null && !filename.isEmpty()) {
         _erp.importFile(this, filename);
+      _changed = false;
+      }
     } catch (IOException | UnrecognizedEntryException /* FIXME maybe other exceptions */ e) {
       throw new ImportFileException(filename, e);
     }

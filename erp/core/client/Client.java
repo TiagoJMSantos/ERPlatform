@@ -6,7 +6,7 @@ import java.util.Map;
 import erp.core.Basket;
 
 /** Represents a client registered in the ERP system. */
-public class Client implements Serializable {
+public class Client implements Serializable, Comparable<Client> {
 
      @java.io.Serial
      private static final long serialVersionUID = 202608261200L;
@@ -60,4 +60,11 @@ public class Client implements Serializable {
           return this._email + " - " + this._name + " - " + moneySpent;
      }
 
+     @Override
+     public int compareTo(Client other) {
+          int cmp = String.CASE_INSENSITIVE_ORDER.compare(this._name, other._name);
+          if (cmp != 0)
+               return cmp;
+          return String.CASE_INSENSITIVE_ORDER.compare(this._email, other._email);
+     }
 }

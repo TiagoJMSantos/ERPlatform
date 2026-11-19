@@ -44,6 +44,9 @@ class Parser {
      }
      
      private void parseLine(String line) throws UnrecognizedEntryException {
+          if (line.trim().isEmpty())
+               return;
+          
           String[] components = line.split(":");
           
           try {

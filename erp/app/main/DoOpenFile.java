@@ -7,7 +7,8 @@ import erp.core.exception.UnavailableFileException;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 import pt.tecnico.uilib.forms.*;
-//FIXME maybe import classes
+import java.io.IOException;
+import erp.core.exception.MissingFileAssociationException;
 
 /**
  * Replaces the current state of the application with the state previously saved to a
@@ -22,6 +23,25 @@ class DoOpenFile extends Command<ErpManager> {
 
    @Override
    protected final void execute() throws CommandException {
+      if (_receiver.hasChanged()) {
+        if (Form.confirm(Prompt.saveBeforeExit())) {
+          try {
+            if (!_receiver.hasAssociatedFile()) {
+              Form form = new Form();
+              form.addStringField("filename", Prompt.newSaveAs());
+              form.parse();
+      
+              String filename = form.stringField("filename");
+              _receiver.saveAs(filename);
+            } else if (_receiver.hasChanged()) {
+              _receiver.save();
+            }
+          } catch (MissingFileAssociationException | IOException e) {
+            e.printStackTrace();
+          }
+        }
+      }
+
       Form form = new Form();
 
       form.addStringField("filename", Prompt.openFile());
