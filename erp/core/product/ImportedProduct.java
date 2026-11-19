@@ -1,6 +1,7 @@
 package erp.core.product;
 /** A product whose recommended price includes an import tariff. */
 public class ImportedProduct extends Product implements CountryOriginProvider {
+     private static final long serialVersionUID = 202608261200L;
      private final String _country;
      private final double _tariff;
      private final int _internationalDeliveryTime;

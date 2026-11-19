@@ -18,7 +18,6 @@ class DoRegisterProduct extends Command<ErpManager> {
 
   DoRegisterProduct(ErpManager receiver) {
     super(Label.REGISTER_PRODUCT, receiver);
-    //FIXME maybe define fields
   }
 
   /**

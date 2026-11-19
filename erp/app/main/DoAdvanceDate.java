@@ -12,7 +12,6 @@ class DoAdvanceDate extends Command<ErpManager> {
 
   DoAdvanceDate(ErpManager receiver) {
     super(Label.ADVANCE_DATE, receiver);
-    //FIXME maybe define fields
   }
 
   @Override

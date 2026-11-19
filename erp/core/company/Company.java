@@ -145,14 +145,6 @@ public class Company implements Serializable {
           
      }
 
-     // void addClient(Client client) {
-          
-     // }
-
-     // void addPurchase(Purchase purchase) {
-          
-     // }
-
      /** @return company identifier and name in display format */
      @Override 
      public String toString() {

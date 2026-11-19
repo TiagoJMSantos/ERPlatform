@@ -1,13 +1,15 @@
 package erp.core.purchase;
+import java.io.Serializable;
 import java.util.Collection;
 
 /** Represents one shipment belonging to a purchase. */
-public class Order {
+public class Order implements Serializable {
      
+     @java.io.Serial
+     private static final long serialVersionUID = 202608261200L;
+
      private Purchase _purchase;
      private Collection<PurchaseItem> _purchaseItems;
-     // private Collection<TransportModality> _modalities;
-     // private Collection<AdditionalService> _services;
 
      /** @return greatest base delivery time among the order's products */
      public int getBaseDeliveryTime() {

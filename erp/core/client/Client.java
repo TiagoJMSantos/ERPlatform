@@ -40,7 +40,13 @@ public class Client implements Serializable, Comparable<Client> {
           return this._name;
      }
 
-     public Basket getOrCreateBasket( Company company) {
+     /**
+      * Retrieves an existing basket or creates a new one for the specified company.
+      *
+      * @param company supplying company
+      * @return the client's basket for that company
+      */
+     public Basket getOrCreateBasket(Company company) {
           Basket basket = _baskets.get(company.getCompanyId());
           if (basket == null) {
                basket = new Basket(this, company);
@@ -65,6 +71,12 @@ public class Client implements Serializable, Comparable<Client> {
           return String.CASE_INSENSITIVE_ORDER.compare(this._email, other._email);
      }
 
+     /**
+      * Checks whether the client has an active basket for the specified company.
+      *
+      * @param company supplying company
+      * @return {@code true} if a basket exists, {@code false} otherwise
+      */
      public boolean hasBasket(Company company) {
           return _baskets.containsKey(company.getCompanyId());
      }

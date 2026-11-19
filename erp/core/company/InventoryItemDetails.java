@@ -5,6 +5,7 @@ import erp.core.product.Product;
 
 /** Describes a product's stock and price multiplier at one company. */
 public class InventoryItemDetails implements Serializable {
+     private static final long serialVersionUID = 202608261200L;
      private Company _company;
      private int _amount;
      private double _priceMultiplier;

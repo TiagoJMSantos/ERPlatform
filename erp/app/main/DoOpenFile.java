@@ -18,7 +18,6 @@ class DoOpenFile extends Command<ErpManager> {
 
    DoOpenFile(ErpManager receiver) {
      super(Label.OPEN_FILE, receiver);
-     //FIXME maybe define fields
    }
 
    @Override
@@ -37,7 +36,7 @@ class DoOpenFile extends Command<ErpManager> {
               _receiver.save();
             }
           } catch (MissingFileAssociationException | IOException e) {
-            e.printStackTrace();
+            throw new FileOpenFailedException(e);
           }
         }
       }

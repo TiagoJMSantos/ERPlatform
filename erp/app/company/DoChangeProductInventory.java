@@ -9,7 +9,6 @@ import erp.core.exception.*;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 import pt.tecnico.uilib.forms.*;
-//FIXME maybe import classes
 
 /**
  * Changes what a company holds of a product — the amount is added to its
@@ -23,7 +22,6 @@ class DoChangeProductInventory extends Command<ErpManager> {
 
   DoChangeProductInventory(ErpManager receiver) {
     super(Label.CHANGE_PRODUCT_INVENTORY, receiver);
-    //FIXME maybe define fields
   }
 
   @Override

@@ -22,9 +22,6 @@ public class Basket implements Serializable {
   private final Client _client;
   private final Company _company;
   private Collection<BasketItem> _basketItems;
-  // private TransportModality _modality;
-  // private Collection<AdditionalService> _service;
-  // private ChangeTracker _changeTracker;
 
   /**
    * Creates an empty basket for a client at a company.
@@ -55,20 +52,6 @@ public class Basket implements Serializable {
   public boolean canBePurchased() {
     return true;
   }
-
-  /* public setStrategy(BuyStrategy strategy) {
-
-  }
-
-  public setTransportModality(TransportModality modality) {
-  
-  }
-
-  public addService(AdditionalService service) {
-  
-  }
-
-  */
 
   /** Removes all items and purchase options from the basket. */
   public void clear() {

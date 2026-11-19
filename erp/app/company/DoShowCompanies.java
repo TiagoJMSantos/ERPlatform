@@ -6,7 +6,6 @@ import erp.core.ErpManager;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 import erp.core.company.*;
-//FIXME maybe import classes
 
 /**
  * Show all companies (ordered by id).
@@ -15,7 +14,6 @@ class DoShowCompanies extends Command<ErpManager> {
 
   DoShowCompanies(ErpManager receiver) {
     super(Label.SHOW_COMPANIES, receiver);
-    //FIXME maybe define fields
   }
 
   @Override

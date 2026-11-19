@@ -8,7 +8,6 @@ import erp.core.exception.DuplicateClientException;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 import pt.tecnico.uilib.forms.*;
-//FIXME maybe import classes
 
 /** 
  * Registers a client. Asks the name and email of the new client to the user. The e-mail
@@ -18,7 +17,6 @@ class DoRegisterClient extends Command<ErpManager> {
 
   DoRegisterClient(ErpManager receiver) {
     super(Label.REGISTER_CLIENT, receiver);
-    //FIXME maybe define fields
   }
 
   @Override

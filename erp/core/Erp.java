@@ -36,7 +36,7 @@ class Erp implements Serializable {
   private int _nextProductId;
   private int _nextPurchaseId;
 
-  private int date;
+  private int _date;
 
   // Company Data Structure & Structure for name to facilitate search by name
   private NavigableMap<Integer, Company> _companies; // (CompanyID, Company)
@@ -48,14 +48,12 @@ class Erp implements Serializable {
   private NavigableMap<Integer, Product> _products;
   // Purchase Data Structure
   private NavigableMap<Integer, Purchase> _purchases; // (PurchaseID, Purchase)
-  // private Collection<TransportModality> _modalities;
-  // private Collection<Service> _services;
-  // private Collection<BuyStrategy> _strategies;
   private Map<String, ProductSearchCriterion> _searchCriteria; // (Term, SearchCriterion)
-  // private ChangeTracker _changeTracker;
-  // private TimeManager _timeManager;
 
-
+  /**
+   * Constructs a new ERP system instance with empty entity registries,
+   * default search criteria, and the initial current date set to 1.
+   */
   public Erp() {
     this._nextCompanyId = 1;
     this._nextProductId = 1;
@@ -71,7 +69,7 @@ class Erp implements Serializable {
 
     this._purchases = new TreeMap<>();
 
-    this.date = 1;
+    this._date = 1;
 
     _searchCriteria = new HashMap<>();
 
@@ -84,11 +82,12 @@ class Erp implements Serializable {
   // Register methods
 
   /**
-   * Registers the Company in the ERP platform
-   * @param name
-   * @return Id
-  
-  */
+   * Registers a company in the ERP platform.
+   *
+   * @param name company name
+   * @return assigned company identifier
+   * @throws IllegalArgumentException if the company name is empty
+   */
   public int registerCompany(String name) throws IllegalArgumentException {
     String nameLower = name.trim();
 
@@ -104,17 +103,12 @@ class Erp implements Serializable {
   }
 
   /**
-   * 
-   * @param name
-   * @param email
-   * @return
-   */
-  /**
    * Registers a client identified by a case-insensitive email address.
    *
    * @param name client's display name
    * @param email client's email address
    * @throws DuplicateClientException if the email is already registered
+   * @throws IllegalArgumentException if the client name or email is empty
    */
   public void registerClient(String name, String email) 
   throws DuplicateClientException, IllegalArgumentException {
@@ -194,11 +188,12 @@ class Erp implements Serializable {
   }
 
   /**
-   * Registers new Search Criterion in ERP criterions map, based on the key(example: "NAME") and the
-   * Criterion used to filter the outcome
-   * @param key
-   * @param criterion
-   * @throws DuplicateCriterionException
+   * Registers a new search criterion in the ERP criteria map based on its key name
+   * and the criterion implementation.
+   *
+   * @param key criterion key name (e.g., "NOME")
+   * @param criterion the search criterion strategy instance
+   * @throws DuplicateCriterionException if a criterion with the given key already exists
    */
   public void registerSearchCriterion(String key, 
   ProductSearchCriterion criterion)
@@ -224,21 +219,22 @@ class Erp implements Serializable {
    * @return newly created purchase
    */
   public Purchase createPurchase(Client client, Company company) {
-    Purchase newPurchase = new Purchase(_nextPurchaseId, date, client, company);
+    Purchase newPurchase = new Purchase(_nextPurchaseId, _date, client, company);
     return newPurchase;
   }
 
   /**
-   * 
-   * @param companyId
-   * @param productId
-   * @param delta
-   * @param multiplier
-   * @throws InvalidPriceMultiplierException
-   * @throws InvalidStockChangingException
-   * @throws InvalidStockCreatingException
-   * @throws UnknownCompanyByIdException
-   * @throws UnknownProductByIdException
+   * Updates or creates the stock and selling price multiplier of a product at a company.
+   *
+   * @param companyId company identifier
+   * @param productId product identifier
+   * @param delta quantity change (positive to add, negative to remove)
+   * @param multiplier selling price multiplier
+   * @throws InvalidPriceMultiplierException if the multiplier is negative
+   * @throws InvalidStockChangingException if removing stock results in negative units
+   * @throws InvalidStockCreatingException if initial stock is not positive
+   * @throws UnknownCompanyByIdException if no company with the given identifier exists
+   * @throws UnknownProductByIdException if no product with the given identifier exists
    */
   public void updateStock(int companyId, int productId, 
     int delta, double multiplier) 
@@ -253,6 +249,15 @@ class Erp implements Serializable {
 
   }
 
+  /**
+   * Retrieves an existing basket or creates a new one for a client at a specific company.
+   *
+   * @param clientEmail email of the client
+   * @param companyId identifier of the company
+   * @return the existing or newly created basket
+   * @throws UnknownClientByEmailException if no client is registered with the given email
+   * @throws UnknownCompanyByIdException if no company is registered with the given identifier
+   */
   public Basket getOrCreateBasket(String clientEmail, int companyId)
     throws UnknownClientByEmailException, UnknownCompanyByIdException {
 
@@ -262,6 +267,15 @@ class Erp implements Serializable {
     return client.getOrCreateBasket(company);
   }
 
+  /**
+   * Checks whether a client already has an active basket at a specific company.
+   *
+   * @param clientEmail email of the client
+   * @param companyId identifier of the company
+   * @return {@code true} if the client already has a basket for the company, {@code false} otherwise
+   * @throws UnknownClientByEmailException if no client is registered with the given email
+   * @throws UnknownCompanyByIdException if no company is registered with the given identifier
+   */
   public boolean hasBasket(String clientEmail, int companyId) 
     throws UnknownClientByEmailException, UnknownCompanyByIdException {
     
@@ -271,35 +285,52 @@ class Erp implements Serializable {
   }
 
   // Getter Methods
-  /** @return companies ordered by their identifiers */
+
+  /**
+   * Returns all companies ordered by their identifiers.
+   *
+   * @return unmodifiable list of companies ordered by identifier
+   */
   public List<Company> getCompanies() {
     List<Company> companies = new ArrayList<>(_companies.values());
     return Collections.unmodifiableList(companies);
   }
 
-  /** @return products ordered by their identifiers */
+  /**
+   * Returns all products ordered by their identifiers.
+   *
+   * @return unmodifiable list of products ordered by identifier
+   */
   public List<Product> getProducts() {
     List<Product> products = new ArrayList<>(_products.values());
     return Collections.unmodifiableList(products);
   }
 
-  /** @return all registered clients */
+  /**
+   * Returns all registered clients ordered by their display names.
+   *
+   * @return unmodifiable collection of registered clients
+   */
   public Collection<Client> getClients() {
     return Collections.unmodifiableCollection(_clientsByName);
   }
 
-  /** @return the current system date */
+  /**
+   * Returns the current system date.
+   *
+   * @return the current system date
+   */
   public int getDate() {
-    return this.date;
+    return this._date;
   }
 
   /**
-   * Returns a list with the products that are aligned with the 
-   * criterion used to search and filter products
-   * @param criteria
-   * @param term
-   * @return 
-   * @throws UnknownSearchCriterionException
+   * Returns a list of products matching the specified search criterion and term.
+   *
+   * @param criteria search criterion identifier (e.g., "NOME", "CATEGORIA", "ORIGEM")
+   * @param term search term to match against
+   * @return list of matching products
+   * @throws UnknownSearchCriterionException if the criterion identifier is not recognized
    */
   public List<Product> searchProducts(String criteria,
     String term) throws UnknownSearchCriterionException {
@@ -314,6 +345,12 @@ class Erp implements Serializable {
 
   }
 
+  /**
+   * Checks whether a given criterion is supported by the ERP system.
+   *
+   * @param criterion name of the search criterion
+   * @return {@code true} if supported, {@code false} otherwise
+   */
   public boolean checkCriterion(String criterion) {
     return criterion != null && _searchCriteria.containsKey(criterion);
   }
@@ -377,21 +414,22 @@ class Erp implements Serializable {
   /**
    * Read text input file at the beginning of the program and populates the
    * the state of this application with the domain entities represented in the text file.
+   * Reads and parses a text file containing initial application data.
    * 
+   * @param erpManager manager to receive the parsed entities
    * @param filename name of the text input file to process
    * @throws UnrecognizedEntryException if some entry is not correct
-   * @throws IOException if there is an IO erro while processing the text file
+   * @throws IOException if there is an IO error while processing the text file
    **/
   void importFile(ErpManager erpManager, String filename) 
-  throws UnrecognizedEntryException, IOException
-                       /* FIXME maybe other exceptions */ {
+  throws UnrecognizedEntryException, IOException {
     Parser parser = new Parser(erpManager);
     parser.parseFile(filename);
   }
 
   /** Advance the system date by one day */
   private void advanceOneDay() {
-    this.date++;
+    this._date++;
   }
 
   /**

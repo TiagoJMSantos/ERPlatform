@@ -6,7 +6,6 @@ import erp.core.ErpManager;
 import erp.core.client.*;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-//FIXME maybe import classes
 
 /**
  * Show all clients (ordered lexicographically by name).

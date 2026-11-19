@@ -15,7 +15,6 @@ class DoSaveFile extends Command<ErpManager> {
 
   DoSaveFile(ErpManager receiver) {
     super(Label.SAVE_FILE, receiver);
-    //FIXME maybe define fields
   }
 
   @Override
@@ -32,7 +31,7 @@ class DoSaveFile extends Command<ErpManager> {
         _receiver.save();
       }
     } catch (MissingFileAssociationException | IOException e) {
-      e.printStackTrace();
+      // Ignore save failure gracefully without crashing the UI
     }
     
   }

@@ -2,6 +2,7 @@ package erp.core.product;
  
 /** A product whose recommended price depends on total available stock. */
 public class NationalProduct extends Product {
+     private static final long serialVersionUID = 202608261200L;
 
      /**
       * Creates a national product.

@@ -23,7 +23,6 @@ class DoPurchase extends Command<ErpManager> {
 
   DoPurchase(ErpManager receiver) {
     super(Label.DO_PURCHASE, receiver);
-    //FIXME maybe define fields
   }
 
   @Override

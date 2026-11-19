@@ -8,7 +8,6 @@ import erp.core.exception.UnknownProductByIdException;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 import pt.tecnico.uilib.forms.*;
-//FIXME maybe import classes
 
 /**
  * Show a specific product.
@@ -17,7 +16,6 @@ class DoShowProduct extends Command<ErpManager> {
 
   DoShowProduct(ErpManager receiver) {
     super(Label.SHOW_PRODUCT, receiver);
-    //FIXME maybe define fields
   }
 
   @Override

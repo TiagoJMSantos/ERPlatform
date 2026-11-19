@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Collection;
 
 import java.io.*;
-//FIXME maybe import classes
 
 /**
  * The façade of the ERP core: the single entry point through which the
@@ -19,6 +18,9 @@ import java.io.*;
  * <p><b>Façade</b> pattern.</p>
  */
 public class ErpManager implements Serializable {
+
+  /** Serial version UID. */
+  private static final long serialVersionUID = 202608261200L;
 
   /** The object doing all the actual work. */
   private Erp _erp = new Erp();
@@ -64,6 +66,16 @@ public class ErpManager implements Serializable {
     return id;
   }
 
+  /**
+   * Retrieves or creates a shopping basket for a client at a given company,
+   * marking the application state as modified if a new basket is created.
+   *
+   * @param clientEmail email of the client
+   * @param companyId identifier of the company
+   * @return the client's basket for that company
+   * @throws UnknownClientByEmailException if no client matches the email
+   * @throws UnknownCompanyByIdException if no company matches the identifier
+   */
   public Basket getOrCreateBasket(String clientEmail, int companyId)
     throws UnknownClientByEmailException, UnknownCompanyByIdException {
     
@@ -136,11 +148,25 @@ public class ErpManager implements Serializable {
     return _erp.getDate();
   }
 
+  /**
+   * Searches registered products based on a criterion and search term.
+   *
+   * @param criterion search criterion (e.g. NOME, CATEGORIA, ORIGEM)
+   * @param term search term to match against
+   * @return list of matching products
+   * @throws UnknownSearchCriterionException if the criterion is not recognized
+   */
   public List<Product> searchProducts(String criterion, String term)
   throws UnknownSearchCriterionException {
     return _erp.searchProducts(criterion, term);
   }
 
+  /**
+   * Checks whether a search criterion is supported by the ERP core.
+   *
+   * @param criterion criterion name to verify
+   * @return {@code true} if supported, {@code false} otherwise
+   */
   public boolean checkCriterion(String criterion) {
     return _erp.checkCriterion(criterion);
   }
@@ -231,7 +257,7 @@ public class ErpManager implements Serializable {
         _erp.importFile(this, filename);
       _changed = false;
       }
-    } catch (IOException | UnrecognizedEntryException /* FIXME maybe other exceptions */ e) {
+    } catch (IOException | UnrecognizedEntryException e) {
       throw new ImportFileException(filename, e);
     }
   }

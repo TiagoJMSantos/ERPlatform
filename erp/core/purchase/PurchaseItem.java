@@ -1,10 +1,14 @@
 package erp.core.purchase;
 
+import java.io.Serializable;
 import erp.core.product.*;
 
 /** Represents one product line in a purchase. */
-public class PurchaseItem {
+public class PurchaseItem implements Serializable {
  
+     @java.io.Serial
+     private static final long serialVersionUID = 202608261200L;
+
      private final int _amount;
      private final double _unitPrice;
      private Purchase _purchase;

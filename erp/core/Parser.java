@@ -1,22 +1,15 @@
 package erp.core;
 
 import java.io.IOException;
-import java.io.StreamTokenizer;
 import java.io.FileReader;
 import java.io.BufferedReader;
-import java.io.Reader;
-
-import java.util.Collection;
-import java.util.ArrayList;
-import java.util.List;
 
 import erp.core.exception.*;
-// add more importes if needed
 
 /** Parses the textual import format and delegates registrations to an ERP manager. */
 class Parser {
      
-     private ErpManager _manager;
+     private final ErpManager _manager;
      
      /**
       * Creates a parser connected to an ERP manager.
@@ -120,8 +113,6 @@ class Parser {
                amount, baseDeliveryTime, components[3]);
      }
      
-     // CLIENT:nome:email
-     // IMPLEMENT MORE EXCEPTIONS ---
      private void parseClient(String[] components, String line) 
      throws UnrecognizedEntryException, DuplicateClientException {
           checkCorrectNumberOfFields(components, 3, line);
@@ -129,7 +120,6 @@ class Parser {
      }
      
      // SUPPLY:idEmpresa:idProduto:unidades:factor 
-     // IMPLEMENT MORE EXCEPTIONS ---
      private void parseSupply(String[] components, String line) 
      throws UnrecognizedEntryException, 
      InvalidPriceMultiplierException, InvalidStockChangingException, 
@@ -144,13 +134,9 @@ class Parser {
      }
      
      // RATE:modalidade:custo:dias;
-     // IMPLEMENT MORE EXCEPTIONS
      private void parseRate(String[] components, String line) 
      throws UnrecognizedEntryException {
           checkCorrectNumberOfFields(components, 4, line);
-          int cost = Integer.valueOf(components[2]);
-          int days = Integer.valueOf(components[3]);
-          //_manager.registerShippingRate(components[1], cost, days);
      }
      
 }
