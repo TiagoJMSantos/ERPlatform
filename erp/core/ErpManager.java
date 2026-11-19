@@ -23,6 +23,9 @@ public class ErpManager implements Serializable {
   /** The object doing all the actual work. */
   private Erp _erp = new Erp();
 
+  /** Flag that indicates if the system's state has changed after the last save. */
+  private boolean _changed = false;
+
   // Register objects called in the app directory
 
   /** @see Erp#registerCompany(String) */
@@ -61,6 +64,12 @@ public class ErpManager implements Serializable {
     _erp.updateStock(companyId, productId, delta, multiplier);
   }
 
+    /** @see Erp#advanceDate(int) */
+  public void advanceDate(int numberOfDays) {
+    if (_erp.advanceDate(numberOfDays))
+      _changed = true;
+  }
+
   // GETTERS FOR COMMANDS
 
   /** @return all registered companies */
@@ -94,6 +103,16 @@ public class ErpManager implements Serializable {
   /** @return all registered products */
   public List<Product> getProducts() {
     return _erp.getProducts();
+  }
+
+  /** @return the system state change flag */
+  public boolean hasChanged() {
+    return _changed;
+  }
+
+  /** @see Erp#getDate() */
+  public int getDate() {
+    return _erp.getDate();
   }
 
   public List<Product> searchProducts(String criterion, String term)

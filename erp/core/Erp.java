@@ -74,6 +74,8 @@ class Erp implements Serializable {
 
     this._purchases = new TreeMap<>();
 
+    this.date = 1;
+
     _searchCriteria = new HashMap<>();
 
     _searchCriteria.put("NOME", new NameSearchCriterion());
@@ -272,6 +274,11 @@ class Erp implements Serializable {
     return Collections.unmodifiableCollection(_clientsByName);
   }
 
+  /** @return the current system date */
+  public int getDate() {
+    return this.date;
+  }
+
   /**
    * Returns a list with the products that are aligned with the 
    * criterion used to search and filter products
@@ -366,5 +373,29 @@ class Erp implements Serializable {
                        /* FIXME maybe other exceptions */ {
     Parser parser = new Parser(erpManager);
     parser.parseFile(filename);
+  }
+
+  /** Advance the system date by one day */
+  private void advanceOneDay() {
+    this.date++;
+  }
+
+  /**
+   * Advance the system date by N days.
+   * 
+   * @param numberOfDays corresponds to the number of days to advance (must be
+   * positive).
+   * 
+   * @return flag that indicates if the date was changed.
+   */
+  public boolean advanceDate(int numberOfDays) {
+    if (numberOfDays <= 0)
+      return false;
+    
+    for (int i = 0; i < numberOfDays; i++) {
+      advanceOneDay();
+    }
+    
+    return true;
   }
 }

@@ -3,7 +3,7 @@ package erp.app.main;
 import erp.core.ErpManager;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-//FIXME maybe import classes
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Advance the current date.
@@ -17,6 +17,14 @@ class DoAdvanceDate extends Command<ErpManager> {
 
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    Form form = new Form();
+
+    form.addIntegerField("days", Prompt.daysToAdvance());
+    
+    form.parse();
+    int days = form.integerField("days");
+
+    _receiver.advanceDate(days);
+
   }
 }

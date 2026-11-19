@@ -1,5 +1,6 @@
 obj/
 .DS_STORE
+.vscode
 META-INF/
 pt/
 *.outhyp
