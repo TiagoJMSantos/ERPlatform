@@ -219,6 +219,22 @@ executados pela suite completa, pela ordem numérica.
 171. Avança a data e guarda um estado completo.
 172. Abre o estado criado no teste anterior e confirma a data persistida.
 
+## Compras, cabaz e robustez
+
+173. Efetua compra com cliente e empresa válidos; confirma a abertura do Menu de Cabaz e sai com 0.
+174. Tenta efetuar compra com cliente inexistente e confirma o lançamento de UnknownClientKeyException.
+175. Tenta efetuar compra com cliente existente mas empresa inexistente e confirma UnknownCompanyKeyException.
+176. Tenta efetuar compra com cliente e empresa ambos inexistentes e valida que o cliente é reportado primeiro.
+177. Confirma que a criação de um cabaz marca o estado como dirty (pergunta Guardar antes de fechar ao abrir).
+178. Efetua compra criando cabaz e guarda o estado num ficheiro.
+179. Abre o ficheiro anterior sem import e retoma a compra no mesmo cabaz sem duplicações ou nova marcação de alteração.
+180. Efetua compras pelo mesmo cliente em duas empresas distintas, mantendo cabazes independentes.
+181. Guarda aplicação sem alterações num ficheiro já associado, confirmando operação silenciosa e idempotente.
+182. Executa Abrir com alterações pendentes, confirma salvar (s), introduz nome e guarda antes de tentar abrir.
+183. Reabre o ficheiro guardado no teste anterior e confirma que os dados foram persistidos.
+184. Executa pesquisa de produtos com critério não reconhecido, confirmando robustez do menu.
+185. Altera inventário de produto existente com novo multiplicador e confirma a listagem atualizada com impostos.
+
 Estes testes não definem um limite artificial de tempo. O runner mostra a
 duração de cada caso em milissegundos para permitir comparar regressões de
 desempenho entre versões.

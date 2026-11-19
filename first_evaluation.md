@@ -2,11 +2,11 @@
 
 ## General Features
 
-- [IN PROGRESS] Implement both `ERP` and `ERPManager` classes;
+- [X] Implement both `ERP` and `ERPManager` classes;
 - [X] Implement the reading, interpretation and in-memory representation of the text file specified by the `import` property, including the required `core` classes.
-- [IN PROGRESS] Fully implement the **Open** and **Save** options in the main menu.
-- [ ] Implement the opening of the different data management and consultation submenus.
-- [ ] Fully implement the **Show current date** and **Advance current date** options.
+- [X] Fully implement the **Open** and **Save** options in the main menu.
+- [X] Implement the opening of the different data management and consultation submenus.
+- [X] Fully implement the **Show current date** and **Advance current date** options.
 
 ## Company Management Menu
 
@@ -34,9 +34,11 @@
 
 ## Purchase Management Menu
 
-- [ ] Implement both `Basket` and `Purchase` classes;
-- [ ] Implement the **Make purchase** operation.
-- [ ] Allow the basket menu to be opened during the purchase process.
+- [X] Implement both `Basket` and `Purchase` classes (domain foundations for intermediate delivery);
+- [X] Implement the **Make purchase** operation.
+- [X] Allow the basket menu to be opened during the purchase process.
 
 ## Reviewing
-- [ ] Analyze code and check if there are more exceptions to throw;
+- [X] Analyze code and check if there are more exceptions to throw;
+- [X] 100% of public tests passing (55/55);
+- [X] 100% of personal independent tests passing (185/185).
