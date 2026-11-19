@@ -1,8 +1,11 @@
 package erp.app.product;
 
+import java.util.List;
+
 import erp.core.ErpManager;
+import erp.core.product.*;
+
 import pt.tecnico.uilib.menus.Command;
-import pt.tecnico.uilib.menus.CommandException;
 //FIXME maybe import classes
 
 /**
@@ -17,6 +20,10 @@ class DoShowProducts extends Command<ErpManager> {
 
   @Override
   protected final void execute() {
-    //FIXME implement command
+    List<Product> products = _receiver.getProducts();
+    for (Product product: products) {
+      _display.addLine(product.toString());
+    }
+    _display.display();
   }
 }

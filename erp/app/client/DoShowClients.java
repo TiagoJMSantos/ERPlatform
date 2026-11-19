@@ -1,6 +1,9 @@
 package erp.app.client;
 
+import java.util.Collection;
+
 import erp.core.ErpManager;
+import erp.core.client.*;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 //FIXME maybe import classes
@@ -16,6 +19,11 @@ class DoShowClients extends Command<ErpManager> {
 
   @Override
   protected final void execute() {
-    //FIXME implement command
+    Collection<Client> clients = _receiver.getClients();
+      for (Client client: clients) {
+        _display.addLine(client.toString());
+      }
+
+    _display.display();
   }
 }

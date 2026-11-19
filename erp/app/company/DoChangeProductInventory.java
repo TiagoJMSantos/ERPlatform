@@ -1,8 +1,14 @@
 package erp.app.company;
 
+import erp.app.exception.UnknownCompanyKeyException;
+import erp.app.exception.UnknownProductKeyException;
+
 import erp.core.ErpManager;
+import erp.core.exception.*;
+
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
+import pt.tecnico.uilib.forms.*;
 //FIXME maybe import classes
 
 /**
@@ -22,6 +28,29 @@ class DoChangeProductInventory extends Command<ErpManager> {
 
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    Form form = new Form();
+
+    form.addIntegerField("companyId", Prompt.companyId());
+    form.addIntegerField("productId", erp.app.product.Prompt.productId());
+    form.addIntegerField("amount", Prompt.amountToUpdate());
+    form.addRealField("multiplier", Prompt.priceFactor());
+    form.parse();
+
+    int companyId = form.integerField("companyId");
+    int productId = form.integerField("productId");
+    int amount = form.integerField("amount");
+    double multiplier = form.realField("multiplier");
+
+    try {
+      _receiver.updateStock(companyId, productId, amount, multiplier);
+      _display.popup(Message.supplySuccessful(companyId, productId));
+    } catch (UnknownCompanyByIdException e) {
+      throw new UnknownCompanyKeyException(companyId);
+    } catch (UnknownProductByIdException e) {
+      throw new UnknownProductKeyException(productId);
+    } catch (InvalidPriceMultiplierException |
+       InvalidStockChangingException | InvalidStockCreatingException e) {
+      _display.popup(Message.cannotChangeInventory(productId));
+    }
   }
 }

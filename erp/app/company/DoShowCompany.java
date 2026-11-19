@@ -1,6 +1,10 @@
 package erp.app.company;
 
+import erp.app.exception.UnknownCompanyKeyException;
 import erp.core.ErpManager;
+import erp.core.company.Company;
+import erp.core.exception.UnknownCompanyByIdException;
+import pt.tecnico.uilib.forms.Form;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
 //FIXME maybe import classes
@@ -17,6 +21,17 @@ class DoShowCompany extends Command<ErpManager> {
   
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    Form form = new Form();
+
+    form.addIntegerField("id", Prompt.companyId());
+    form.parse();
+    int id = form.integerField("id");
+    try {
+      Company outputCompany = _receiver.getCompanyById(id);
+      _display.addLine(outputCompany.toString());
+      _display.display(); 
+    } catch (UnknownCompanyByIdException err) {
+      throw new UnknownCompanyKeyException(id);
+    }
   }
 }

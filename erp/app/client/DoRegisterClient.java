@@ -1,8 +1,13 @@
 package erp.app.client;
 
+import erp.app.exception.ClientRegistrationFailedException;
+
 import erp.core.ErpManager;
+import erp.core.exception.DuplicateClientException;
+
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
+import pt.tecnico.uilib.forms.*;
 //FIXME maybe import classes
 
 /** 
@@ -18,6 +23,24 @@ class DoRegisterClient extends Command<ErpManager> {
 
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    Form form = new Form();
+
+    form.addStringField("name", Prompt.clientName());
+    form.addStringField("email", Prompt.clientEMail());
+    form.parse();
+    String name = form.stringField("name");
+    String email = form.stringField("email");
+
+    if (name.trim().equals("")) {
+      throw new ClientRegistrationFailedException(name, email);
+    }
+
+    try {
+      _receiver.registerClient(name, email);
+      _display.popup(Message.registrationSuccessful(email));
+    } catch (DuplicateClientException | IllegalArgumentException e) {
+      throw new ClientRegistrationFailedException(name, email);
+    }
+
   }
 }
