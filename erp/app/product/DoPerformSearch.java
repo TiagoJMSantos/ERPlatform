@@ -17,17 +17,14 @@ class DoPerformSearch extends Command<ErpManager> {
 
   DoPerformSearch(ErpManager receiver) {
     super(Label.PERFORM_SEARCH, receiver);
+    addOptionField("criterion", Prompt.searchCriterion(), receiver.getSearchCriteria());
+    addStringField("term", Prompt.searchTerm());
   }
 
   @Override
   protected final void execute() throws CommandException {
-    String criterion;
-
-    do {
-      criterion = Form.requestString(Prompt.searchCriterion());
-    } while (!_receiver.checkCriterion(criterion));
-
-    String term = Form.requestString(Prompt.searchTerm());
+    String criterion = optionField("criterion");
+    String term = stringField("term");
 
     try {
       for (Product product : _receiver.searchProducts(criterion, term)) {

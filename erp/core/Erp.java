@@ -356,6 +356,13 @@ class Erp implements Serializable {
   }
 
   /**
+   * @return array of available search criteria names
+   */
+  public String[] getSearchCriteria() {
+    return _searchCriteria.keySet().toArray(new String[0]);
+  }
+
+  /**
    * Finds a company by identifier.
    * @param id company identifier
    * @return matching company

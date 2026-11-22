@@ -171,6 +171,11 @@ public class ErpManager implements Serializable {
     return _erp.checkCriterion(criterion);
   }
 
+  /** @return array of available search criteria */
+  public String[] getSearchCriteria() {
+    return _erp.getSearchCriteria();
+  }
+
   /** @see Erp#getProductById(int) */
   public Product getProductById(int id) throws UnknownProductByIdException {
     return _erp.getProductById(id);
@@ -255,7 +260,6 @@ public class ErpManager implements Serializable {
     try {
       if (filename != null && !filename.isEmpty()) {
         _erp.importFile(this, filename);
-      _changed = false;
       }
     } catch (IOException | UnrecognizedEntryException e) {
       throw new ImportFileException(filename, e);

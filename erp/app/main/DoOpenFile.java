@@ -18,6 +18,7 @@ class DoOpenFile extends Command<ErpManager> {
 
    DoOpenFile(ErpManager receiver) {
      super(Label.OPEN_FILE, receiver);
+     addStringField("filename", Prompt.openFile());
    }
 
    @Override
@@ -41,12 +42,7 @@ class DoOpenFile extends Command<ErpManager> {
         }
       }
 
-      Form form = new Form();
-
-      form.addStringField("filename", Prompt.openFile());
-      form.parse();
-
-      String filename = form.stringField("filename");
+      String filename = stringField("filename");
 
       try {
         _receiver.load(filename);
