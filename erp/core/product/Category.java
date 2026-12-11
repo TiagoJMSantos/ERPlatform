@@ -1,5 +1,4 @@
 package erp.core.product;
-import erp.core.exception.UnknownCategoryException;
 
 /** Product categories supported by the ERP. */
 public enum Category {
@@ -23,21 +22,6 @@ public enum Category {
      /** @return tax rate associated with this category */
      public double getTaxRate() {
           return _taxRate;
-     }
-
-     /**
-      * Resolves a category without case sensitivity.
-      * @param text category label to resolve
-      * @return matching category
-      * @throws UnknownCategoryException if no category matches
-      */
-     public static Category fromString(String text) throws UnknownCategoryException {
-          for (Category c : Category.values()) {
-               if (c.name().equalsIgnoreCase(text.trim()) || c._label.equalsIgnoreCase(text.trim())) {
-                    return c;
-               }
-          }
-          throw new UnknownCategoryException("Unknown Category: " + text);
      }
 
      /** @return category label */

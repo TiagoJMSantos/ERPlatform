@@ -74,6 +74,10 @@ public abstract class Product implements Serializable {
           .sum();
      }
 
+     public boolean hasOriginCountry(String country) {
+          return false;
+     }
+
      /** @return product recommended price */
      public abstract double calculateRecommendedPrice();
 

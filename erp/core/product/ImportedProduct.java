@@ -1,6 +1,6 @@
 package erp.core.product;
 /** A product whose recommended price includes an import tariff. */
-public class ImportedProduct extends Product implements CountryOriginProvider {
+public class ImportedProduct extends Product {
      private static final long serialVersionUID = 202608261200L;
      private final String _country;
      private final double _tariff;
@@ -26,10 +26,13 @@ public class ImportedProduct extends Product implements CountryOriginProvider {
 
      }
 
-     /** @return country of origin */
-     @Override 
      public String getOriginCountry() {
           return this._country;
+     }
+
+     @Override
+     public boolean hasOriginCountry(String country) {
+          return country != null && this._country.equalsIgnoreCase(country.trim());
      }
 
      /** @return customs tariff percentage */
@@ -44,7 +47,7 @@ public class ImportedProduct extends Product implements CountryOriginProvider {
      
      /** @return recommended price after applying the customs tariff */
      public double calculateRecommendedPrice() {
-          return super.getBasePrice() * (100 + this._tariff) / 100;
+          return getBasePrice() * (100 + this._tariff) / 100;
      }
 
      /** @return product type label */

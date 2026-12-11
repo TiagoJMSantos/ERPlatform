@@ -31,7 +31,7 @@ class DoSaveFile extends Command<ErpManager> {
         _receiver.save();
       }
     } catch (MissingFileAssociationException | IOException e) {
-      // Ignore save failure gracefully without crashing the UI
+      e.printStackTrace();
     }
     
   }

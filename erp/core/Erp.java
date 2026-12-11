@@ -146,7 +146,7 @@ class Erp implements Serializable {
       throw new IllegalArgumentException("Invalid product attributes");
     }
 
-    Category category = Category.fromString(categoryName);
+    Category category = parseCategory(categoryName);
     NationalProduct product = new NationalProduct(_nextProductId, name, basePrice, baseDeliveryTime, category);
     
     _products.put(_nextProductId, product);
@@ -177,7 +177,7 @@ class Erp implements Serializable {
       throw new IllegalArgumentException("Invalid imported product attributes");
     }
 
-    Category category = Category.fromString(categoryName);
+    Category category = parseCategory(categoryName);
     ImportedProduct product = new ImportedProduct(_nextProductId, name, 
       basePrice, baseDeliveryTime, category, country, tariff);
 
@@ -360,6 +360,31 @@ class Erp implements Serializable {
    */
   public String[] getSearchCriteria() {
     return _searchCriteria.keySet().toArray(new String[0]);
+  }
+
+  public String[] getProductTypes() {
+    return new String[] { "NACIONAL", "IMPORTADO" };
+  }
+
+  public String[] getCategories() {
+    Category[] values = Category.values();
+    String[] names = new String[values.length];
+    for (int i = 0; i < values.length; i++) {
+      names[i] = values[i].getLabel();
+    }
+    return names;
+  }
+
+  private Category parseCategory(String text) throws UnknownCategoryException {
+    if (text != null) {
+      String normalized = text.trim();
+      for (Category c : Category.values()) {
+        if (c.name().equalsIgnoreCase(normalized) || c.getLabel().equalsIgnoreCase(normalized)) {
+          return c;
+        }
+      }
+    }
+    throw new UnknownCategoryException("Unknown Category: " + text);
   }
 
   /**

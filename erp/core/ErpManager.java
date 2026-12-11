@@ -176,6 +176,14 @@ public class ErpManager implements Serializable {
     return _erp.getSearchCriteria();
   }
 
+  public String[] getProductTypes() {
+    return _erp.getProductTypes();
+  }
+
+  public String[] getCategories() {
+    return _erp.getCategories();
+  }
+
   /** @see Erp#getProductById(int) */
   public Product getProductById(int id) throws UnknownProductByIdException {
     return _erp.getProductById(id);

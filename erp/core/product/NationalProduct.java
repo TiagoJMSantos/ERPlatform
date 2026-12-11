@@ -18,8 +18,8 @@ public class NationalProduct extends Product {
 
      /** @return recommended price based on the current total stock */
      public double calculateRecommendedPrice() {
-          int totalUnits = super.getTotalUnits();
-          int basePrice = super.getBasePrice();
+          int totalUnits = getTotalUnits();
+          int basePrice = getBasePrice();
           
           if (totalUnits < 100) {
                return basePrice * 1.3;

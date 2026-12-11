@@ -71,6 +71,21 @@ public class Client implements Serializable, Comparable<Client> {
           return String.CASE_INSENSITIVE_ORDER.compare(this._email, other._email);
      }
 
+     @Override
+     public boolean equals(Object o) {
+          if (this == o)
+               return true;
+          if (o == null || getClass() != o.getClass())
+               return false;
+          Client other = (Client) o;
+          return this._email.equalsIgnoreCase(other._email);
+     }
+
+     @Override
+     public int hashCode() {
+          return this._email.toLowerCase().hashCode();
+     }
+
      /**
       * Checks whether the client has an active basket for the specified company.
       *

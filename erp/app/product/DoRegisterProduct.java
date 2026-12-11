@@ -29,7 +29,7 @@ class DoRegisterProduct extends Command<ErpManager> {
   private void createFields(Form form) {
     form.addStringField("name", Prompt.productName());
     form.addIntegerField("price", Prompt.basePrice());
-    form.addStringField("category", Prompt.productCategory());
+    form.addOptionField("category", Prompt.productCategory(), _receiver.getCategories());
     form.addIntegerField("baseDeliveryTime", Prompt.baseDelay());
   }
 
@@ -37,9 +37,9 @@ class DoRegisterProduct extends Command<ErpManager> {
   protected final void execute() throws CommandException {
     Form form = new Form();
 
-    form.addStringField("type", Prompt.productType());
+    form.addOptionField("type", Prompt.productType(), _receiver.getProductTypes());
     form.parse();
-    String type = form.stringField("type").trim();
+    String type = form.optionField("type");
 
     Form form2 = new Form();
     createFields(form2);
@@ -47,15 +47,16 @@ class DoRegisterProduct extends Command<ErpManager> {
 
     String name = form2.stringField("name");
     int price = form2.integerField("price");
-    String category = form2.stringField("category");
+    String category = form2.optionField("category");
     int deliveryTime = form2.integerField("baseDeliveryTime");
 
     try {
-      int id = switch (type) {
-        case "NACIONAL" -> _receiver.registerNationalProduct(name, price, deliveryTime, category);
-        case "IMPORTADO" -> registerImportedProduct(name, price, deliveryTime, category);
-        default -> throw new ProductRegistrationFailedException(name);
-      };
+      int id;
+      if ("NACIONAL".equals(type)) {
+        id = _receiver.registerNationalProduct(name, price, deliveryTime, category);
+      } else {
+        id = registerImportedProduct(name, price, deliveryTime, category);
+      }
 
       _display.popup(Message.registrationSuccessful(id));
     } catch (UnknownCategoryException | IllegalArgumentException err) {

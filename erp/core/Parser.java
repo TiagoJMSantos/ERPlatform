@@ -3,13 +3,25 @@ package erp.core;
 import java.io.IOException;
 import java.io.FileReader;
 import java.io.BufferedReader;
+import java.util.HashMap;
+import java.util.Map;
 
 import erp.core.exception.*;
 
 /** Parses the textual import format and delegates registrations to an ERP manager. */
 class Parser {
      
+     @FunctionalInterface
+     private interface EntryParser {
+          void parse(String[] components, String line)
+          throws UnrecognizedEntryException, DuplicateClientException,
+          UnknownCategoryException, InvalidPriceMultiplierException,
+          InvalidStockChangingException, InvalidStockCreatingException,
+          UnknownCompanyByIdException, UnknownProductByIdException;
+     }
+
      private final ErpManager _manager;
+     private final Map<String, EntryParser> _parsers = new HashMap<>();
      
      /**
       * Creates a parser connected to an ERP manager.
@@ -18,6 +30,12 @@ class Parser {
       */
      Parser(ErpManager manager) {
           _manager = manager;
+          _parsers.put("COMPANY", this::parseCompany);
+          _parsers.put("IMPORTED", this::parseImported);
+          _parsers.put("NATIONAL", this::parseNational);
+          _parsers.put("CLIENT", this::parseClient);
+          _parsers.put("SUPPLY", this::parseSupply);
+          _parsers.put("RATE", this::parseRate);
      }
      
      /**
@@ -42,29 +60,12 @@ class Parser {
           
           String[] components = line.split(":");
           
+          EntryParser entryParser = _parsers.get(components[0]);
+          if (entryParser == null)
+               throw new UnrecognizedEntryException("Entrada inválida: " + line);
+
           try {
-               switch(components[0]) {
-                    case "COMPANY":
-                         parseCompany(components, line);
-                         break;
-                    case "IMPORTED":
-                         parseImported(components, line);
-                         break;
-                    case "NATIONAL":
-                         parseNational(components, line);
-                         break;
-                    case "CLIENT":
-                         parseClient(components, line);
-                         break;
-                    case "SUPPLY":
-                         parseSupply(components, line);
-                         break;
-                    case "RATE":
-                         parseRate(components, line);
-                         break;
-                    default:
-                         throw new UnrecognizedEntryException("Entrada inválida: " + line);
-               }
+               entryParser.parse(components, line);
           } catch (DuplicateClientException | 
           UnknownCategoryException | NumberFormatException 
           | InvalidPriceMultiplierException | InvalidStockChangingException |
