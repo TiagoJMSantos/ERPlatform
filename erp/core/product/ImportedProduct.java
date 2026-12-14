@@ -4,7 +4,6 @@ public class ImportedProduct extends Product {
      private static final long serialVersionUID = 202608261200L;
      private final String _country;
      private final double _tariff;
-     private final int _internationalDeliveryTime;
 
      /**
       * Creates an imported product.
@@ -22,7 +21,6 @@ public class ImportedProduct extends Product {
           super(id, name, basePrice, baseDeliveryTime, category);
           this._country = country;
           this._tariff = tariff;
-          this._internationalDeliveryTime = baseDeliveryTime + 1;
 
      }
 
@@ -38,11 +36,6 @@ public class ImportedProduct extends Product {
      /** @return customs tariff percentage */
      public double getTariff() {
           return this._tariff;
-     }
-
-     /** @return international delivery time in days */
-     public int getDeliveryTime() {
-          return this._internationalDeliveryTime;
      }
      
      /** @return recommended price after applying the customs tariff */
