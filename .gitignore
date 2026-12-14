@@ -1,7 +1,10 @@
 obj/
+.DS_Store
 .DS_STORE
 .vscode
 META-INF/
 pt/
 *.outhyp
 *.diff
+*.jar
+!po-uilib.jar
