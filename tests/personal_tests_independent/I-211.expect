@@ -1,0 +1,5 @@
++alice@x.pt - Alice - 100
++Bob@x.pt - Bob - 300
++charlie@x.pt - Charlie - 100
+@ORDER:alice@x.pt - Alice<<<Bob@x.pt - Bob
+@ORDER:Bob@x.pt - Bob<<<charlie@x.pt - Charlie

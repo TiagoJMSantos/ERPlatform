@@ -1,0 +1,9 @@
+RATE:NORMAL:0:1
+COMPANY:Alfa
+COMPANY:Beta
+CLIENT:Charlie:charlie@x.pt
+CLIENT:Bob:Bob@x.pt
+CLIENT:Alice:alice@x.pt
+NATIONAL:Item:100:ALIMENTAR:1
+SUPPLY:1:1:150:1.0
+SUPPLY:2:1:150:1.0

@@ -235,6 +235,49 @@ executados pela suite completa, pela ordem numérica.
 184. Executa pesquisa de produtos com critério não reconhecido, confirmando robustez do menu.
 185. Altera inventário de produto existente com novo multiplicador e confirma a listagem atualizada com impostos.
 
+## Entrega Final: Encomendas, Cabaz e Notificações
+
+186. Fluxo completo de compra (`PRAZO`, `EXPRESSO`, `EMBRULHO`): mostrar cabaz, finalizar compra, confirmar reinício do cabaz, stock deduzido e valor gasto do cliente.
+187. Visibilidade dinâmica do Menu de Cabaz sem tarifas `RATE` registadas (oculta opções 4 e 6 mesmo com artigos).
+188. Visibilidade dinâmica da opção 6 (`Finalizar compra`) com tarifas `RATE` registadas ao adicionar e remover o último artigo.
+189. Adição de serviços adicionais antes da modalidade (`SEM TRANSPORTE+serviço`) e ordem inversa de adição mantida após escolha de modalidade.
+190. Serviços adicionais repetidos (`EMBRULHO` 2x + `CARTAO_OFERTA`) com acumulação de custo e atraso em todas as encomendas de uma compra `PRAZO`.
+191. Tentativa de adicionar produto não disponibilizado pela empresa lança `ProductNotSuppliedException`.
+192. Tentativa de adicionar produto com stock 0 na empresa (ausente do cabaz) lança `ProductNotSuppliedException`.
+193. Delta nulo ou negativo sobre produto ausente do cabaz mostra mensagem `productNotInBasket`.
+194. Adição inicial acima do inventário da empresa mostra `notEnoughInventory` e mantém o cabaz vazio.
+195. Incremento de linha existente acima do inventário disponível mostra `notEnoughInventory` e preserva a quantidade anterior.
+196. Regra de inventário de 7 de Dezembro (§1.4): após quebra de stock para 3 com 8 no cabaz, redução parcial para 6 falha e redução para 3 tem sucesso.
+197. Quebra total de stock para 0 mantém menu aberto após `NotEnoughInventoryException` no checkout, rejeita redução parcial e aceita remoção total permitindo finalizar outro artigo.
+198. Remoção de linha com delta negativo grande (`resultingQuantity < 0`) remove o produto com mensagem de remoção.
+199. Refleção dinâmica de alterações de multiplicador no cabaz versus congelamento do preço unitário na compra finalizada.
+200. Produto nacional que atravessa o limiar global `< 100` no checkout fixa preço anterior à dedução de inventário.
+201. Fronteira do custo de processamento: encomenda de `50.00` paga `5.00` e encomenda de `50.01` paga `0.00`.
+202. Custo de processamento por encomenda em `PRAZO` (`<= 50` em cada parte) versus `UNICA` (`> 50` no total).
+203. Cálculo da data de entrega `UNICA`: `dataActual + max(prazoProduto) + diasModalidade + sum(diasServicos)`.
+204. Divisão `PRAZO` de 4 artigos com cálculo da média e dois grupos (`< média` e `>= média`) ordenada por data e primeiro produto.
+205. Divisão `PRAZO` quando todos os artigos têm prazo igual produz apenas uma encomenda sem grupos vazios.
+206. Ordenação de linhas por ID ascendente dentro de cada encomenda e ordenação de encomendas por data de entrega.
+207. `Mostrar compra` valida `UnknownPurchaseKeyException` em IDs inválidos e mostra detalhe completo em ID válido.
+208. `Mostrar todas as compras` lista compras de vários clientes e empresas por ordem crescente de ID.
+209. `Mostrar clientes de uma empresa` valida `UnknownCompanyKeyException` em IDs de empresa inexistentes.
+210. Clientes da empresa não são registados ao abrir/editar cabaz, mas apenas após `Finalizar compra`.
+211. `Mostrar clientes de uma empresa` ordena por email case-insensitive sem duplicados após múltiplas compras e acumula gasto global do cliente.
+212. `Mostrar notificações de cliente` valida `UnknownClientKeyException` em emails desconhecidos.
+213. Geração diária de notificações (`ENTREGA_AMANHA` na véspera, `ENTREGUE` no dia de entrega, sem repetições posteriores).
+214. Salto temporal multi-dia gera ambas as notificações `ENTREGA_AMANHA` e `ENTREGUE` por ordem cronológica.
+215. Salto temporal sobre compra `PRAZO` com múltiplas encomendas gera notificações cronologicamente dia a dia.
+216. Formatação de notificação multi-produto ordena IDs separados por vírgula e preserva descrição de transporte com serviços.
+217. Leitura única de notificações: segunda consulta imediata ao cliente devolve lista vazia.
+218. Pesquisa case-insensitive de email em consulta, compras, notificações e listagem de clientes da empresa.
+219. `Avançar data` com valor `0` ou negativo não avança o relógio nem gera ou duplica notificações.
+220. Cabazes independentes por par `(cliente, empresa)`: checkout limpa apenas o par finalizado mantendo os restantes intactos.
+221. Troca entre estratégias (`PRAZO`/`UNICA`) e modalidades (`NORMAL`/`EXPRESSO`) antes do checkout reflete-se no cabaz e compra final.
+222. Persistência Parte 1: guarda compras, cabazes pendentes com serviços, notificações pendentes e tarifas.
+223. Persistência Parte 2: abre estado guardado sem import, valida compra, notificações, retoma do cabaz, `_nextPurchaseId` e avanço de data seguinte.
+224. Consumo de notificações marca estado como modificado (`_changed = true`), pedindo gravação ao abrir outro ficheiro.
+225. Modalidade customizada (`RATE:DRONE`) combinada com produtos importados (`BOOK`, `OTHER`) e nacionais numa compra `PRAZO`.
+
 Estes testes não definem um limite artificial de tempo. O runner mostra a
 duração de cada caso em milissegundos para permitir comparar regressões de
 desempenho entre versões.
