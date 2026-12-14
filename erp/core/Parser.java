@@ -3,6 +3,7 @@ package erp.core;
 import java.io.IOException;
 import java.io.FileReader;
 import java.io.BufferedReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -46,7 +47,8 @@ class Parser {
       * @throws UnrecognizedEntryException if a line has an unsupported format
       */
      void parseFile(String fileName) throws IOException, UnrecognizedEntryException {
-          try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
+          try (BufferedReader in = new BufferedReader(
+              new FileReader(fileName, StandardCharsets.UTF_8))) {
                String line;
                
                while ((line = in.readLine()) != null)
@@ -66,8 +68,8 @@ class Parser {
 
           try {
                entryParser.parse(components, line);
-          } catch (DuplicateClientException | 
-          UnknownCategoryException | NumberFormatException 
+          } catch (DuplicateClientException |
+          UnknownCategoryException | IllegalArgumentException
           | InvalidPriceMultiplierException | InvalidStockChangingException |
           InvalidStockCreatingException | UnknownCompanyByIdException
           | UnknownProductByIdException e) {
@@ -134,10 +136,14 @@ class Parser {
           _manager.updateStock(companyId, productId, amount, priceMultiplier);
      }
      
-     // RATE:modalidade:custo:dias;
+     // RATE:modalidade:custo:dias
      private void parseRate(String[] components, String line) 
      throws UnrecognizedEntryException {
           checkCorrectNumberOfFields(components, 4, line);
+          String modality = components[1];
+          int cost = Integer.parseInt(components[2]);
+          int days = Integer.parseInt(components[3]);
+          _manager.registerShippingRate(modality, cost, days);
      }
      
 }
