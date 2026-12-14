@@ -1,6 +1,7 @@
 package erp.core.product;
 
 import java.io.Serializable;
+import java.util.Locale;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
@@ -89,9 +90,9 @@ public abstract class Product implements Serializable {
      public String toString() {
           double basePriceDouble = this._basePrice;
 
-          String basePrice = String.format("%.2f", basePriceDouble);
+          String basePrice = String.format(Locale.ROOT, "%.2f", basePriceDouble);
 
-          String recommendedPrice = String.format("%.2f", calculateRecommendedPrice());
+          String recommendedPrice = String.format(Locale.ROOT, "%.2f", calculateRecommendedPrice());
 
           return this._id + " - " + getType() + " - " + this._name + " - " + this._category.toString() + " - " + basePrice 
           + " - " + recommendedPrice + " - " + this._baseDeliveryTime + " - " + getTotalUnits();
