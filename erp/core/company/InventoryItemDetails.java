@@ -1,15 +1,16 @@
 package erp.core.company;
 import java.io.Serializable;
+import java.util.Locale;
 
 import erp.core.product.Product;
 
 /** Describes a product's stock and price multiplier at one company. */
 public class InventoryItemDetails implements Serializable {
      private static final long serialVersionUID = 202608261200L;
-     private Company _company;
+     private final Company _company;
      private int _amount;
      private double _priceMultiplier;
-     private Product _product;
+     private final Product _product;
 
      /**
       * Creates inventory details and associates them with the product.
@@ -23,7 +24,6 @@ public class InventoryItemDetails implements Serializable {
           this._amount = amount;
           this._priceMultiplier = priceMultiplier;
           this._product = product;
-          product.addProductAmount(this);
      }
 
      /** @return available units */
@@ -39,6 +39,11 @@ public class InventoryItemDetails implements Serializable {
      /** @return associated company */
      public Company getCompany() {
           return this._company;
+     }
+
+     /** @return base delivery time of the supplied product */
+     public int baseDeliveryTime() {
+          return _product.getBaseDeliveryTime();
      }
 
      /** @return current selling price for one unit */
@@ -61,7 +66,7 @@ public class InventoryItemDetails implements Serializable {
      /** @return company, product, stock, multiplier and price in display format */
      @Override
      public String toString() {
-          String price = String.format("%.2f", this.price());
+          String price = String.format(Locale.ROOT, "%.2f", this.price());
           return _company.getCompanyId() + " - " + _product.getId() + " - " + _amount + " - " + _priceMultiplier + " - " + price;
      }
 
