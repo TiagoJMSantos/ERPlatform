@@ -8,10 +8,7 @@ import java.io.Serializable;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Map;
-import java.util.NavigableMap;
 import java.util.TreeMap;
-import java.util.List;
 
 public class Company implements Serializable {
 
@@ -20,9 +17,9 @@ public class Company implements Serializable {
 
      private final int _id;
      private final String _name;
-     private NavigableMap<Integer, InventoryItemDetails> _inventoryItemDetails;
-     private NavigableMap<String, Client> _clients;
-     private NavigableMap<Integer, Purchase> _purchases;
+     private final TreeMap<Integer, InventoryItemDetails> _inventoryItemDetails;
+     private final TreeMap<String, Client> _clients;
+     private final TreeMap<Integer, Purchase> _purchases;
 
      /**
       * Constructor of class Company, receives the id of the new company and it corresponding name,
@@ -34,7 +31,7 @@ public class Company implements Serializable {
           this._id = id;
           this._name = name;
           this._inventoryItemDetails = new TreeMap<>();
-          this._clients = new TreeMap<>();
+          this._clients = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
           this._purchases = new TreeMap<>();
      }
 
@@ -116,7 +113,8 @@ public class Company implements Serializable {
       * @return current final price
       */
      public double calculateFinalPrice(Product product) {
-          return 1;
+          InventoryItemDetails details = _inventoryItemDetails.get(product.getId());
+          return details == null ? 0.0 : details.price();
      }
 
      /** @return positive-stock inventory details */
@@ -141,8 +139,34 @@ public class Company implements Serializable {
           return Collections.unmodifiableCollection(_purchases.values());
      }
 
-     void decreaseStock(Product product, int amount) {
-          
+     /**
+      * Decrements the available stock of a supplied product.
+      *
+      * @param product product whose stock is decremented
+      * @param amount positive quantity to subtract
+      */
+     public void decreaseStock(Product product, int amount) {
+          InventoryItemDetails details = _inventoryItemDetails.get(product.getId());
+          if (details == null || amount <= 0 || details.getAmount() < amount) {
+               throw new IllegalArgumentException("Insufficient inventory to decrease stock");
+          }
+          details.changeAmount(-amount);
+     }
+
+     /**
+      * Records a finalized purchase and its purchasing client at this company.
+      *
+      * @param purchase finalized purchase
+      */
+     public void registerPurchase(Purchase purchase) {
+          if (purchase == null) {
+               throw new IllegalArgumentException("Purchase cannot be null");
+          }
+          _purchases.put(purchase.getPurchaseId(), purchase);
+          Client client = purchase.getPurchaseClient();
+          if (client != null) {
+               _clients.put(client.getClientsEmail(), client);
+          }
      }
 
      /** @return company identifier and name in display format */
