@@ -1,9 +1,8 @@
 package erp.app.basket;
 
-import erp.core.ErpManager;
 import erp.core.Basket;
+import erp.core.ErpManager;
 import pt.tecnico.uilib.menus.CommandException;
-//FIXME maybe import classes
 
 /**
  * Chooses the modality every order of this purchase will travel under, which
@@ -15,12 +14,12 @@ import pt.tecnico.uilib.menus.CommandException;
 class DoSetModality extends BasketCommand {
 
   DoSetModality(ErpManager manager, Basket basket) {
-    super(Label.SET_MODALITY, manager, basket, x -> true /* FIXME correct validity condition */);
-    //FIXME maybe define fields
+    super(Label.SET_MODALITY, manager, basket, b -> manager.hasShippingRates());
+    addOptionField("modality", Prompt.modality(), options(manager.getShippingModalities()));
   }
 
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    _manager.setBasketModality(_receiver, optionField("modality"));
   }
 }
