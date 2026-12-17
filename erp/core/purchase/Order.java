@@ -1,7 +1,10 @@
 package erp.core.purchase;
 
 import erp.core.ExtraService;
-import erp.core.ShippingRate;
+import erp.core.Notification;
+import erp.core.notification.NotificationObserver;
+import erp.core.notification.NotificationType;
+import erp.core.transport.OrderTransport;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,9 +21,9 @@ public class Order implements Serializable, Comparable<Order> {
 
   private final int _purchaseId;
   private final int _purchaseDate;
-  private final ArrayList<PurchaseItem> _purchaseItems;
-  private ShippingRate _shippingRate;
-  private final ArrayList<ExtraService> _extraServices;
+  private final List<PurchaseItem> _purchaseItems;
+  private OrderTransport _transport;
+  private final List<NotificationObserver> _observers;
   private boolean _delivered;
 
   /**
@@ -29,33 +32,33 @@ public class Order implements Serializable, Comparable<Order> {
    * @param purchaseId owning purchase identifier
    * @param purchaseDate date when the purchase was made
    * @param items purchase lines included in this order
-   * @param shippingRate transport modality rate applied to this order
+   * @param transport transport component applied to this order
    * @throws IllegalArgumentException if arguments are invalid
    */
-  public Order(int purchaseId, int purchaseDate, List<PurchaseItem> items, ShippingRate shippingRate) {
-    if (purchaseId <= 0 || purchaseDate <= 0 || items == null || items.isEmpty() || shippingRate == null) {
+  public Order(int purchaseId, int purchaseDate, List<PurchaseItem> items, OrderTransport transport) {
+    if (purchaseId <= 0 || purchaseDate <= 0 || items == null || items.isEmpty() || transport == null) {
       throw new IllegalArgumentException("Invalid order arguments");
     }
     _purchaseId = purchaseId;
     _purchaseDate = purchaseDate;
     _purchaseItems = new ArrayList<>(items);
     Collections.sort(_purchaseItems);
-    _shippingRate = shippingRate;
-    _extraServices = new ArrayList<>();
+    _transport = transport;
+    _observers = new ArrayList<>();
     _delivered = false;
   }
 
-  /** @param rate transport modality rate to apply to this order */
-  public void setShippingRate(ShippingRate rate) {
-    if (rate != null) {
-      _shippingRate = rate;
+  /** @param transport transport component to apply to this order */
+  public void setTransport(OrderTransport transport) {
+    if (transport != null) {
+      _transport = transport;
     }
   }
 
-  /** @param service additional service to attach to this order */
+  /** @param service additional service to decorate onto this order's transport */
   public void addExtraService(ExtraService service) {
     if (service != null) {
-      _extraServices.add(service);
+      _transport = service.decorate(_transport);
     }
   }
 
@@ -66,6 +69,36 @@ public class Order implements Serializable, Comparable<Order> {
     }
     for (ExtraService service : services) {
       addExtraService(service);
+    }
+  }
+
+  /** @param observer observer to notify on delivery status transitions */
+  public void addObserver(NotificationObserver observer) {
+    if (observer != null && !_observers.contains(observer)) {
+      _observers.add(observer);
+    }
+  }
+
+  private void notifyObservers(Notification notification) {
+    for (NotificationObserver observer : _observers) {
+      observer.update(notification);
+    }
+  }
+
+  /**
+   * Evaluates delivery status for the given day and notifies registered observers.
+   *
+   * @param currentDate current ERP date
+   */
+  public void checkDeliveryStatus(int currentDate) {
+    if (_delivered) {
+      return;
+    }
+    if (arrivesTomorrow(currentDate)) {
+      notifyObservers(new Notification(this, NotificationType.DELIVERY_TOMORROW));
+    } else if (hasOrderArrived(currentDate)) {
+      markDelivered();
+      notifyObservers(new Notification(this, NotificationType.DELIVERED));
     }
   }
 
@@ -87,11 +120,7 @@ public class Order implements Serializable, Comparable<Order> {
 
   /** @return delivery time after transport and service adjustments */
   public int getDeliveryTime() {
-    int serviceDelay = 0;
-    for (ExtraService service : _extraServices) {
-      serviceDelay += service.getProcessingTime();
-    }
-    return getBaseDeliveryTime() + _shippingRate.getShippingTime() + serviceDelay;
+    return getBaseDeliveryTime() + _transport.getDeliveryTime();
   }
 
   /** @return expected delivery date */
@@ -115,11 +144,7 @@ public class Order implements Serializable, Comparable<Order> {
 
   /** @return total order cost, including processing, shipping, and services */
   public double calculateTotalCost() {
-    int serviceCost = 0;
-    for (ExtraService service : _extraServices) {
-      serviceCost += service.getCost();
-    }
-    return calculateProcessingCost() + _shippingRate.getCost() + serviceCost;
+    return calculateProcessingCost() + _transport.getCost();
   }
 
   /** @return smallest product identifier in this order */
@@ -129,11 +154,7 @@ public class Order implements Serializable, Comparable<Order> {
 
   /** @return transport modality and services joined in reverse addition order */
   public String getTransportDescription() {
-    StringBuilder description = new StringBuilder(_shippingRate.toString());
-    for (int i = _extraServices.size() - 1; i >= 0; i--) {
-      description.append('+').append(_extraServices.get(i).toString());
-    }
-    return description.toString();
+    return _transport.getDescription();
   }
 
   /** @param currentDate current ERP date @return whether delivery is due tomorrow */

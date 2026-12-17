@@ -1,5 +1,7 @@
 package erp.core;
 
+import erp.core.transport.ExtraServiceDecorator;
+import erp.core.transport.OrderTransport;
 import java.io.Serializable;
 
 /**
@@ -47,6 +49,16 @@ public class ExtraService implements Serializable {
   /** @return additional processing time in days */
   public int getProcessingTime() {
     return _processingTime;
+  }
+
+  /**
+   * Wraps an order transport component with this extra service.
+   *
+   * @param transport transport component to decorate
+   * @return decorated transport component
+   */
+  public OrderTransport decorate(OrderTransport transport) {
+    return new ExtraServiceDecorator(transport, this);
   }
 
   /** @return service identifier */

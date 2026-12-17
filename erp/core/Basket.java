@@ -17,6 +17,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.NavigableMap;
 import java.util.TreeMap;
 
 /**
@@ -30,10 +31,10 @@ public class Basket implements Serializable {
 
   private final Client _client;
   private final Company _company;
-  private final TreeMap<Integer, BasketItem> _items;
+  private final NavigableMap<Integer, BasketItem> _items;
   private OrderSplitStrategy _splitStrategy;
   private ShippingRate _shippingRate;
-  private final ArrayList<ExtraService> _extraServices;
+  private final List<ExtraService> _extraServices;
 
   /**
    * Creates an empty basket for a client at a company.

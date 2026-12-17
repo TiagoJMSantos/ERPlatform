@@ -19,7 +19,7 @@ class Erp implements Serializable {
   private final Date _date = new Date();
   private final ErpCatalog _catalog = new ErpCatalog();
   private final ErpConfiguration _config = new ErpConfiguration();
-  private final TreeMap<Integer, Purchase> _purchases = new TreeMap<>();
+  private final NavigableMap<Integer, Purchase> _purchases = new TreeMap<>();
 
   /** Constructs a new ERP system instance initialized on day 1. */
   public Erp() {
@@ -270,14 +270,8 @@ class Erp implements Serializable {
     _date.advanceDate();
     int today = _date.currentDate();
     for (Purchase purchase : _purchases.values()) {
-      Client client = purchase.getPurchaseClient();
       for (Order order : purchase.getOrders()) {
-        if (!order.isDelivered() && order.arrivesTomorrow(today)) {
-          client.notifyClient(new Notification(order, false));
-        } else if (!order.isDelivered() && order.hasOrderArrived(today)) {
-          order.markDelivered();
-          client.notifyClient(new Notification(order, true));
-        }
+        order.checkDeliveryStatus(today);
       }
     }
   }

@@ -1,11 +1,12 @@
 package erp.core;
 
+import erp.core.transport.OrderTransport;
 import java.io.Serializable;
 
 /**
  * Represents a transport modality rate with its tariff cost and transit time.
  */
-public class ShippingRate implements Serializable {
+public class ShippingRate implements OrderTransport, Serializable {
 
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;
@@ -47,6 +48,21 @@ public class ShippingRate implements Serializable {
   /** @return transit time in days */
   public int getShippingTime() {
     return _shippingTime;
+  }
+
+  @Override
+  public int getDeliveryTime() {
+    return _shippingTime;
+  }
+
+  @Override
+  public String getModalityName() {
+    return _modality;
+  }
+
+  @Override
+  public String getServicesSuffix() {
+    return "";
   }
 
   /** @return transport modality identifier */

@@ -2,6 +2,7 @@ package erp.core.product;
 
 import java.io.Serializable;
 import java.util.Locale;
+import java.util.NavigableMap;
 import java.util.TreeMap;
 
 import erp.core.company.InventoryItemDetails;
@@ -18,7 +19,7 @@ public abstract class Product implements Serializable {
      private final int _baseDeliveryTime;
      private final Category _category;
      // MAP with (CompanyID, InventoryItemDetails)
-     private final TreeMap<Integer, InventoryItemDetails> _amountExisting;
+     private final NavigableMap<Integer, InventoryItemDetails> _amountExisting;
 
      /**
       * Creates a product with its common attributes.

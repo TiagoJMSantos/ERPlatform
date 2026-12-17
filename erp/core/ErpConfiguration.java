@@ -1,9 +1,9 @@
 package erp.core;
 
-import erp.core.SearchCriterion.CategorySearchCriterion;
-import erp.core.SearchCriterion.NameSearchCriterion;
-import erp.core.SearchCriterion.OriginSearchCriterion;
-import erp.core.SearchCriterion.ProductSearchCriterion;
+import erp.core.search.CategorySearchCriterion;
+import erp.core.search.NameSearchCriterion;
+import erp.core.search.OriginSearchCriterion;
+import erp.core.search.ProductSearchCriterion;
 import erp.core.exception.DuplicateCriterionException;
 import erp.core.exception.UnknownCategoryException;
 import erp.core.product.Category;
@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Holds extensible configuration registries (criteria, rates, services, and split strategies).
@@ -25,10 +26,10 @@ class ErpConfiguration implements Serializable {
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;
 
-  private final LinkedHashMap<String, ProductSearchCriterion> _searchCriteria = new LinkedHashMap<>();
-  private final LinkedHashMap<String, ShippingRate> _shippingRates = new LinkedHashMap<>();
-  private final LinkedHashMap<String, ExtraService> _extraServices = new LinkedHashMap<>();
-  private final LinkedHashMap<String, OrderSplitStrategy> _splitStrategies = new LinkedHashMap<>();
+  private final Map<String, ProductSearchCriterion> _searchCriteria = new LinkedHashMap<>();
+  private final Map<String, ShippingRate> _shippingRates = new LinkedHashMap<>();
+  private final Map<String, ExtraService> _extraServices = new LinkedHashMap<>();
+  private final Map<String, OrderSplitStrategy> _splitStrategies = new LinkedHashMap<>();
 
   ErpConfiguration() {
     _searchCriteria.put("NOME", new NameSearchCriterion());

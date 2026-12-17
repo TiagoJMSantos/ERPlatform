@@ -1,6 +1,6 @@
 package erp.core;
 
-import erp.core.SearchCriterion.ProductSearchCriterion;
+import erp.core.search.ProductSearchCriterion;
 import erp.core.client.Client;
 import erp.core.company.Company;
 import erp.core.company.InventoryItemDetails;
@@ -19,10 +19,10 @@ class ErpCatalog implements Serializable {
 
   private int _nextCompanyId = 1;
   private int _nextProductId = 1;
-  private final TreeMap<Integer, Company> _companies = new TreeMap<>();
-  private final HashMap<String, Client> _clients = new HashMap<>();
-  private final TreeSet<Client> _clientsByName = new TreeSet<>();
-  private final TreeMap<Integer, Product> _products = new TreeMap<>();
+  private final NavigableMap<Integer, Company> _companies = new TreeMap<>();
+  private final Map<String, Client> _clients = new HashMap<>();
+  private final NavigableSet<Client> _clientsByName = new TreeSet<>();
+  private final NavigableMap<Integer, Product> _products = new TreeMap<>();
 
   int registerCompany(String name) throws IllegalArgumentException {
     if (name == null || name.trim().isEmpty()) {

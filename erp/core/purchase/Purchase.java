@@ -20,8 +20,8 @@ public class Purchase implements Serializable {
   private final int _date;
   private final Client _client;
   private final Company _company;
-  private final ArrayList<Order> _orders;
-  private final ArrayList<PurchaseItem> _purchaseItems;
+  private final List<Order> _orders;
+  private final List<PurchaseItem> _purchaseItems;
 
   /**
    * Creates a purchase.
@@ -46,7 +46,9 @@ public class Purchase implements Serializable {
    * @param items purchase lines
    */
   public void setPurchaseItems(List<PurchaseItem> items) {
-    _purchaseItems.clear();
+    if (!_purchaseItems.isEmpty()) {
+      return;
+    }
     if (items != null) {
       _purchaseItems.addAll(items);
       Collections.sort(_purchaseItems);
@@ -59,22 +61,16 @@ public class Purchase implements Serializable {
    * @param orders resulting orders
    */
   public void setOrders(List<Order> orders) {
-    _orders.clear();
+    if (!_orders.isEmpty()) {
+      return;
+    }
     if (orders != null) {
-      _orders.addAll(orders);
+      for (Order order : orders) {
+        order.addObserver(_client);
+        _orders.add(order);
+      }
       Collections.sort(_orders);
     }
-  }
-
-  /**
-   * Sets both items and orders on this purchase.
-   *
-   * @param items purchase lines
-   * @param orders resulting orders
-   */
-  public void setContents(List<PurchaseItem> items, List<Order> orders) {
-    setPurchaseItems(items);
-    setOrders(orders);
   }
 
   /** @return purchase identifier */

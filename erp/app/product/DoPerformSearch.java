@@ -1,14 +1,11 @@
 package erp.app.product;
 
-import erp.app.exception.UnknownProductKeyException;
 import erp.core.ErpManager;
-import erp.core.SearchCriterion.*;
 import erp.core.exception.UnknownSearchCriterionException;
 import erp.core.product.Product;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
 
 /**
  * Searches the product registry by one of the criteria the core offers.
@@ -32,7 +29,7 @@ class DoPerformSearch extends Command<ErpManager> {
       }
       _display.display();
     } catch (UnknownSearchCriterionException e) {
-      throw new UnknownProductKeyException(1);
+      _display.popup(e.getMessage());
     }
   }
 }

@@ -8,6 +8,7 @@ import java.io.Serializable;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.NavigableMap;
 import java.util.TreeMap;
 
 public class Company implements Serializable {
@@ -17,9 +18,9 @@ public class Company implements Serializable {
 
      private final int _id;
      private final String _name;
-     private final TreeMap<Integer, InventoryItemDetails> _inventoryItemDetails;
-     private final TreeMap<String, Client> _clients;
-     private final TreeMap<Integer, Purchase> _purchases;
+     private final NavigableMap<Integer, InventoryItemDetails> _inventoryItemDetails;
+     private final NavigableMap<String, Client> _clients;
+     private final NavigableMap<Integer, Purchase> _purchases;
 
      /**
       * Constructor of class Company, receives the id of the new company and it corresponding name,

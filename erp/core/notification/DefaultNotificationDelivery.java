@@ -13,7 +13,7 @@ public class DefaultNotificationDelivery implements NotificationDelivery {
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;
 
-  private final ArrayList<Notification> _notifications = new ArrayList<>();
+  private final List<Notification> _notifications = new ArrayList<>();
 
   @Override
   public void deliver(Notification notification) {

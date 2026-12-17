@@ -5,13 +5,15 @@ import erp.core.Notification;
 import erp.core.company.Company;
 import erp.core.notification.DefaultNotificationDelivery;
 import erp.core.notification.NotificationDelivery;
+import erp.core.notification.NotificationObserver;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** Represents a client registered in the ERP system. */
-public class Client implements Serializable, Comparable<Client> {
+public class Client implements Serializable, Comparable<Client>, NotificationObserver {
 
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;
@@ -19,7 +21,7 @@ public class Client implements Serializable, Comparable<Client> {
   private final String _email;
   private final String _name;
   private double _moneySpent;
-  private final HashMap<Integer, Basket> _baskets;
+  private final Map<Integer, Basket> _baskets;
   private NotificationDelivery _notificationDelivery;
 
   /**
@@ -61,10 +63,16 @@ public class Client implements Serializable, Comparable<Client> {
   }
 
   /** @param notification order notification to deliver to this client */
-  public void notifyClient(Notification notification) {
+  @Override
+  public void update(Notification notification) {
     if (notification != null) {
       this._notificationDelivery.deliver(notification);
     }
+  }
+
+  /** @param notification order notification to deliver to this client */
+  public void notifyClient(Notification notification) {
+    update(notification);
   }
 
   /** @return and clears pending notifications for this client in delivery order */
