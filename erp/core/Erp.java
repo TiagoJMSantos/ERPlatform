@@ -15,6 +15,7 @@ import erp.core.exception.UnknownProductByIdException;
 import erp.core.exception.UnknownPurchaseByIdException;
 import erp.core.exception.UnknownSearchCriterionException;
 import erp.core.exception.UnrecognizedEntryException;
+import erp.core.notification.NotificationDelivery;
 import erp.core.product.Category;
 import erp.core.product.ImportedProduct;
 import erp.core.product.NationalProduct;
@@ -270,6 +271,15 @@ class Erp implements Serializable {
   public List<Notification> consumeClientNotifications(String email)
       throws UnknownClientByEmailException {
     return getClientByEmail(email).consumeNotifications();
+  }
+
+  /** Configures a custom notification delivery strategy for a client.
+   * @param email client's email address
+   * @param delivery notification delivery strategy
+   * @throws UnknownClientByEmailException if client does not exist */
+  public void setClientNotificationDelivery(String email, NotificationDelivery delivery)
+      throws UnknownClientByEmailException {
+    getClientByEmail(email).setNotificationDelivery(delivery);
   }
 
   /** Imports initial domain entities from a UTF-8 text file.

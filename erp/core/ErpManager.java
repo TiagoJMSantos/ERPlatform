@@ -20,6 +20,7 @@ import erp.core.exception.UnknownProductByIdException;
 import erp.core.exception.UnknownPurchaseByIdException;
 import erp.core.exception.UnknownSearchCriterionException;
 import erp.core.exception.UnrecognizedEntryException;
+import erp.core.notification.NotificationDelivery;
 import erp.core.product.Product;
 import erp.core.purchase.Purchase;
 import java.io.BufferedInputStream;
@@ -144,7 +145,10 @@ public class ErpManager implements Serializable {
     }
   }
 
-  /** Returns and clears pending notifications for a client. */
+  /** Returns and clears pending notifications for a client.
+   * @param email client's email address
+   * @return pending notifications in delivery order
+   * @throws UnknownClientByEmailException if client does not exist */
   public List<Notification> consumeClientNotifications(String email)
       throws UnknownClientByEmailException {
     List<Notification> notifications = _erp.consumeClientNotifications(email);
@@ -152,6 +156,16 @@ public class ErpManager implements Serializable {
       _changed = true;
     }
     return notifications;
+  }
+
+  /** Configures a custom notification delivery mechanism for a client.
+   * @param email client's email address
+   * @param delivery notification delivery strategy
+   * @throws UnknownClientByEmailException if client does not exist */
+  public void setClientNotificationDelivery(String email, NotificationDelivery delivery)
+      throws UnknownClientByEmailException {
+    _erp.setClientNotificationDelivery(email, delivery);
+    _changed = true;
   }
 
   /** @return all registered companies */

@@ -72,11 +72,18 @@ public class Order implements Serializable, Comparable<Order> {
     }
   }
 
-  /** @param observer observer to notify on delivery status transitions */
+  /** Adds an observer to notify on delivery status transitions.
+   * @param observer observer to notify on delivery status transitions */
   public void addObserver(NotificationObserver observer) {
     if (observer != null && !_observers.contains(observer)) {
       _observers.add(observer);
     }
+  }
+
+  /** Removes a previously registered delivery observer.
+   * @param observer observer to detach */
+  public void removeObserver(NotificationObserver observer) {
+    _observers.remove(observer);
   }
 
   private void notifyObservers(Notification notification) {
@@ -157,23 +164,15 @@ public class Order implements Serializable, Comparable<Order> {
     return _transport.getDescription();
   }
 
-  /** @param currentDate current ERP date @return whether delivery is due tomorrow */
-  public boolean arrivesTomorrow(int currentDate) {
+  private boolean arrivesTomorrow(int currentDate) {
     return !_delivered && getDeliveryDate() == currentDate + 1;
   }
 
-  /** @param currentDate date used for the arrival check @return whether the order arrived */
-  public boolean hasOrderArrived(int currentDate) {
+  private boolean hasOrderArrived(int currentDate) {
     return currentDate >= getDeliveryDate();
   }
 
-  /** @return whether this order has already been marked delivered */
-  public boolean isDelivered() {
-    return _delivered;
-  }
-
-  /** Marks this order as delivered. */
-  public void markDelivered() {
+  private void markDelivered() {
     _delivered = true;
   }
 
