@@ -145,9 +145,14 @@ public class Order implements Serializable, Comparable<Order> {
     return total;
   }
 
-  /** @return processing cost for this order */
+  /** Returns the processing cost for this order.
+   * @return processing cost for this order */
   public int calculateProcessingCost() {
-    return calculateItemsValue() > 50.0 ? 0 : 5;
+    long totalCents = 0L;
+    for (PurchaseItem item : _purchaseItems) {
+      totalCents += Math.round(item.getUnitPrice() * 100.0) * item.getAmount();
+    }
+    return totalCents > 5000L ? 0 : 5;
   }
 
   /** @return total order cost, including processing, shipping, and services */

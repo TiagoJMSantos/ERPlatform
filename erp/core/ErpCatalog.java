@@ -55,12 +55,11 @@ class ErpCatalog implements Serializable {
     if (name == null || email == null || name.trim().isEmpty() || email.trim().isEmpty()) {
       throw new IllegalArgumentException("Invalid client arguments");
     }
-    String trimmedEmail = email.trim();
-    String key = trimmedEmail.toLowerCase(Locale.ROOT);
+    String key = email.trim().toLowerCase(Locale.ROOT);
     if (_clients.containsKey(key)) {
       throw new DuplicateClientException(key);
     }
-    Client client = new Client(trimmedEmail, name);
+    Client client = new Client(email, name);
     _clients.put(key, client);
     _clientsByName.add(client);
   }

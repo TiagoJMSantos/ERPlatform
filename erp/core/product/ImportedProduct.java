@@ -30,7 +30,7 @@ public class ImportedProduct extends Product {
 
      @Override
      public boolean hasOriginCountry(String country) {
-          return country != null && this._country.equalsIgnoreCase(country.trim());
+          return country != null && this._country.equalsIgnoreCase(country);
      }
 
      /** @return customs tariff percentage */

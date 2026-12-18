@@ -10,6 +10,6 @@ public class CategorySearchCriterion implements ProductSearchCriterion {
 
   @Override
   public boolean matches(Product product, String term) {
-    return product.getCategoryName().toString().equalsIgnoreCase(term.trim());
+    return term != null && product.getCategoryName().toString().equalsIgnoreCase(term);
   }
 }

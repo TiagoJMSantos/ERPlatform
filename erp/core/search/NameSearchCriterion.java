@@ -10,6 +10,6 @@ public class NameSearchCriterion implements ProductSearchCriterion {
 
   @Override
   public boolean matches(Product product, String term) {
-    return product.getName().equalsIgnoreCase(term.trim());
+    return term != null && product.getName().equalsIgnoreCase(term);
   }
 }
