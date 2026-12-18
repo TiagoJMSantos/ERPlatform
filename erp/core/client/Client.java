@@ -61,17 +61,13 @@ public class Client implements Comparable<Client>, NotificationObserver {
     }
   }
 
-  /** @param notification order notification to deliver to this client */
+  /** Delivers an order notification to this client.
+   * @param notification order notification to deliver to this client */
   @Override
   public void update(Notification notification) {
     if (notification != null) {
       this._notificationDelivery.deliver(notification);
     }
-  }
-
-  /** @param notification order notification to deliver to this client */
-  public void notifyClient(Notification notification) {
-    update(notification);
   }
 
   /** @return and clears pending notifications for this client in delivery order */

@@ -71,14 +71,10 @@ public class Basket implements Serializable {
     return _shippingRate != null;
   }
 
-  /** @return {@code true} when the basket has at least one item and a transport modality */
+  /** Checks whether the basket has at least one item and a transport modality.
+   * @return {@code true} when the basket has at least one item and a transport modality */
   public boolean canCheckout() {
     return !_items.isEmpty() && _shippingRate != null;
-  }
-
-  /** @return {@code true} when the basket is ready for purchase */
-  public boolean canBePurchased() {
-    return canCheckout();
   }
 
   /** @param strategy order splitting strategy to use on checkout */

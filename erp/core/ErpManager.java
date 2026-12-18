@@ -221,12 +221,8 @@ public class ErpManager implements Serializable {
     return _erp.searchProducts(criterion, term);
   }
 
-  /** @return whether the criterion key is supported */
-  public boolean checkCriterion(String criterion) {
-    return _erp.config().checkCriterion(criterion);
-  }
-
-  /** @return available search criteria keys */
+  /** Returns available search criteria keys.
+   * @return available search criteria keys */
   public String[] getSearchCriteria() {
     return _erp.config().getSearchCriteria();
   }

@@ -55,10 +55,6 @@ class ErpConfiguration implements Serializable {
     _searchCriteria.put(normalized, criterion);
   }
 
-  boolean checkCriterion(String key) {
-    return key != null && _searchCriteria.containsKey(key.trim().toUpperCase(Locale.ROOT));
-  }
-
   ProductSearchCriterion getCriterion(String key) {
     return key == null ? null : _searchCriteria.get(key.trim().toUpperCase(Locale.ROOT));
   }

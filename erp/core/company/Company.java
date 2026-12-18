@@ -110,17 +110,8 @@ public class Company implements Serializable {
           
      }
 
-     /**
-      * Calculates the current selling price of a supplied product.
-      * @param product product to price
-      * @return current final price
-      */
-     public double calculateFinalPrice(Product product) {
-          InventoryItemDetails details = _inventoryItemDetails.get(product.getId());
-          return details == null ? 0.0 : details.price();
-     }
-
-     /** @return positive-stock inventory details */
+     /** Returns all positive-stock inventory details for this company.
+      * @return positive-stock inventory details */
      public Collection<InventoryItemDetails> getInventoryDetails() {
           return _inventoryItemDetails.values().stream()
           .filter(item -> item.getAmount() > 0)

@@ -185,11 +185,6 @@ class Erp implements Serializable {
    * @return current day */
   public int getDate() { return _date.currentDate(); }
 
-  /** Checks whether a search criterion key is registered.
-   * @param key criterion key
-   * @return {@code true} if supported */
-  public boolean checkCriterion(String key) { return _config.checkCriterion(key); }
-
   /** Returns available search criteria keys.
    * @return array of criterion keys */
   public String[] getSearchCriteria() { return _config.getSearchCriteria(); }

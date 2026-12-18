@@ -54,18 +54,8 @@ public class BasketItem implements Serializable {
     _quantity = quantity;
   }
 
-  /**
-   * Adjusts quantity by a delta and returns the resulting quantity.
-   *
-   * @param delta positive or negative delta
-   * @return resulting quantity (clamped at 0)
-   */
-  public int update(int delta) {
-    _quantity = Math.max(0, _quantity + delta);
-    return _quantity;
-  }
-
-  /** @return current selling unit price practiced by the company */
+  /** Returns the current selling unit price practiced by the company.
+   * @return current selling unit price practiced by the company */
   public double getUnitPrice() {
     return _suppliedProduct.price();
   }
