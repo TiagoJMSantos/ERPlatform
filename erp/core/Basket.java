@@ -81,22 +81,25 @@ public class Basket implements Serializable {
     return !_items.isEmpty() && _shippingRate != null;
   }
 
-  /** @param strategy order splitting strategy to use on checkout */
-  public void setSplitStrategy(OrderSplitStrategy strategy) {
+  /** Sets the order splitting strategy to use on checkout.
+   * @param strategy order splitting strategy to use on checkout */
+  void setSplitStrategy(OrderSplitStrategy strategy) {
     if (strategy != null) {
       _splitStrategy = strategy;
     }
   }
 
-  /** @param rate transport modality rate to use on checkout */
-  public void setShippingRate(ShippingRate rate) {
+  /** Sets the transport modality rate to use on checkout.
+   * @param rate transport modality rate to use on checkout */
+  void setShippingRate(ShippingRate rate) {
     if (rate != null) {
       _shippingRate = rate;
     }
   }
 
-  /** @param service additional service to append to this basket */
-  public void addExtraService(ExtraService service) {
+  /** Appends an additional service to this basket.
+   * @param service additional service to append to this basket */
+  void addExtraService(ExtraService service) {
     if (service != null) {
       _extraServices.add(service);
     }
@@ -121,7 +124,7 @@ public class Basket implements Serializable {
    * @throws ProductNotInBasketException if removing/zeroing a product absent from the basket
    * @throws InsufficientInventoryException if resulting quantity exceeds company stock
    */
-  public int updateProduct(Product product, int amountDelta)
+  int updateProduct(Product product, int amountDelta)
       throws ProductNotSuppliedByCompanyException,
           ProductNotInBasketException,
           InsufficientInventoryException {
@@ -159,7 +162,7 @@ public class Basket implements Serializable {
   }
 
   /** Removes all items and resets purchase options to their defaults. */
-  public void clear() {
+  void clear() {
     _items.clear();
     _shippingRate = null;
     _extraServices.clear();
@@ -174,7 +177,7 @@ public class Basket implements Serializable {
    * @return finalized purchase
    * @throws InsufficientInventoryException if any product lacks sufficient stock
    */
-  public Purchase checkout(int currentDate, int purchaseId)
+  Purchase checkout(int currentDate, int purchaseId)
       throws InsufficientInventoryException {
     if (!canCheckout()) {
       throw new IllegalStateException("Basket is not ready for checkout");
