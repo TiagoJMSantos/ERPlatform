@@ -276,7 +276,8 @@ executados pela suite completa, pela ordem numérica.
 222. Persistência Parte 1: guarda compras, cabazes pendentes com serviços, notificações pendentes e tarifas.
 223. Persistência Parte 2: abre estado guardado sem import, valida compra, notificações, retoma do cabaz, `_nextPurchaseId` e avanço de data seguinte.
 224. Consumo de notificações marca estado como modificado (`_changed = true`), pedindo gravação ao abrir outro ficheiro.
-225. Modalidade customizada (`RATE:DRONE`) combinada com produtos importados (`BOOK`, `OTHER`) e nacionais numa compra `PRAZO`.
+225. Modalidade customizada (`RATE:DRONE`) combinada com produtos importados (`ALIMENTAR`, `ELECTRONICA`) e nacionais numa compra `PRAZO`.
+226. Fronteira IEEE-754 de `50.00 €` com três artigos (`13.80 + 18.60 + 17.60 = 50.00000000000001` em `double`) paga `5.00 €` de custo de processamento.
 
 Estes testes não definem um limite artificial de tempo. O runner mostra a
 duração de cada caso em milissegundos para permitir comparar regressões de
