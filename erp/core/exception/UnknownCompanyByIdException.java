@@ -11,9 +11,4 @@ public class UnknownCompanyByIdException extends Exception {
   public UnknownCompanyByIdException(String errorMessage) {
     super(errorMessage);
   }
-
-  public UnknownCompanyByIdException(String errorMessage, Throwable err) {
-    super(errorMessage, err);
-  }
-  
 }

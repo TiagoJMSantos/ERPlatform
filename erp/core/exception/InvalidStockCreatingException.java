@@ -10,12 +10,7 @@ public class InvalidStockCreatingException extends Exception {
      @java.io.Serial
      private static final long serialVersionUID = 202607021200L;
    
-     public InvalidStockCreatingException(String errorMessage) {
-          super(errorMessage);
-     }
-   
-     public InvalidStockCreatingException(String errorMessage, Throwable err) {
-          super(errorMessage, err);
-     }
-
+  public InvalidStockCreatingException(String errorMessage) {
+    super(errorMessage);
+  }
 }

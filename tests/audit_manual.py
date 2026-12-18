@@ -25,6 +25,10 @@ SKELETON_APP_FILES = {
     "App.java", "Label.java", "Prompt.java", "Message.java",
     "Menu.java", "BasketCommand.java",
 }
+SKELETON_CORE_EXCEPTIONS = {
+    "ImportFileException.java", "MissingFileAssociationException.java",
+    "UnavailableFileException.java", "UnrecognizedEntryException.java",
+}
 
 
 def is_skeleton(rel_str: str, name: str) -> bool:
@@ -122,7 +126,11 @@ def check_file(jf: Path, buckets: dict) -> tuple[int, int]:
     for idx, line in enumerate(lines, 1):
         s = line.strip()
         if not skeleton and not s.startswith("import "):
-            is_chaining_ctor = is_exc_class and re.search(rf'\b{re.escape(jf.stem)}\s*\(', s)
+            is_chaining_ctor = (
+                is_exc_class
+                and jf.name in SKELETON_CORE_EXCEPTIONS
+                and re.search(rf'\b{re.escape(jf.stem)}\s*\(', s)
+            )
             if re.search(exc_pat, s) and not re.search(r'\bextends\s+Exception\b', s) and not is_chaining_ctor:
                 buckets["generic"].append(f"[ERROR] {rel}:{idx}: Tipo genérico proibido: {s}")
                 errors += 1

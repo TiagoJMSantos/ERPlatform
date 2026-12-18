@@ -1,7 +1,7 @@
 package erp.core.exception;
 
 /**
- * Represents an error indicating that the company with the given id does not exist
+ * Represents an error indicating that the client with the given email does not exist.
  */
 public class UnknownClientByEmailException extends Exception {
 
@@ -11,9 +11,4 @@ public class UnknownClientByEmailException extends Exception {
   public UnknownClientByEmailException(String errorMessage) {
     super(errorMessage);
   }
-
-  public UnknownClientByEmailException(String errorMessage, Throwable err) {
-    super(errorMessage, err);
-  }
-  
 }
