@@ -54,8 +54,10 @@ class DoRegisterProduct extends Command<ErpManager> {
       int id;
       if ("NACIONAL".equals(type)) {
         id = _receiver.registerNationalProduct(name, price, deliveryTime, category);
-      } else {
+      } else if ("IMPORTADO".equals(type)) {
         id = registerImportedProduct(name, price, deliveryTime, category);
+      } else {
+        throw new ProductRegistrationFailedException(name);
       }
 
       _display.popup(Message.registrationSuccessful(id));

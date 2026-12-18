@@ -1,15 +1,12 @@
 package erp.app.client;
 
 import erp.app.exception.ClientRegistrationFailedException;
-
 import erp.core.ErpManager;
 import erp.core.exception.DuplicateClientException;
-
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.Form;
 
-/** 
+/**
  * Registers a client. Asks the name and email of the new client to the user. The e-mail
  * address is its identifier, so it must be new.
  */
@@ -17,21 +14,14 @@ class DoRegisterClient extends Command<ErpManager> {
 
   DoRegisterClient(ErpManager receiver) {
     super(Label.REGISTER_CLIENT, receiver);
+    addStringField("name", Prompt.clientName());
+    addStringField("email", Prompt.clientEMail());
   }
 
   @Override
   protected final void execute() throws CommandException {
-    Form form = new Form();
-
-    form.addStringField("name", Prompt.clientName());
-    form.addStringField("email", Prompt.clientEMail());
-    form.parse();
-    String name = form.stringField("name");
-    String email = form.stringField("email");
-
-    if (name.trim().equals("")) {
-      throw new ClientRegistrationFailedException(name, email);
-    }
+    String name = stringField("name");
+    String email = stringField("email");
 
     try {
       _receiver.registerClient(name, email);
@@ -39,6 +29,5 @@ class DoRegisterClient extends Command<ErpManager> {
     } catch (DuplicateClientException | IllegalArgumentException e) {
       throw new ClientRegistrationFailedException(name, email);
     }
-
   }
 }
