@@ -103,6 +103,10 @@ class ErpConfiguration implements Serializable {
     return _splitStrategies.get(name);
   }
 
+  OrderSplitStrategy getDefaultSplitStrategy() {
+    return _splitStrategies.get("UNICA");
+  }
+
   List<String> getSplitStrategies() {
     return Collections.unmodifiableList(new ArrayList<>(_splitStrategies.keySet()));
   }

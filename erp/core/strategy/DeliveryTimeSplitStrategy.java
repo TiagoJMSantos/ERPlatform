@@ -1,10 +1,8 @@
 package erp.core.strategy;
 
-import erp.core.ExtraService;
-import erp.core.ShippingRate;
 import erp.core.purchase.Order;
-import erp.core.purchase.Purchase;
 import erp.core.purchase.PurchaseItem;
+import erp.core.transport.OrderTransport;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,8 +22,8 @@ public class DeliveryTimeSplitStrategy implements OrderSplitStrategy {
   }
 
   @Override
-  public List<Order> splitOrders(Purchase purchase, ShippingRate rate, List<ExtraService> services) {
-    List<PurchaseItem> items = purchase.getPurchaseItems();
+  public List<Order> splitOrders(
+      int purchaseId, int purchaseDate, List<PurchaseItem> items, OrderTransport transport) {
     double averageDelay = computeAverageDelay(items);
     List<PurchaseItem> fastGroup = new ArrayList<>();
     List<Order> orders = new ArrayList<>();
@@ -34,12 +32,12 @@ public class DeliveryTimeSplitStrategy implements OrderSplitStrategy {
       if (item.getBaseDeliveryTime() <= averageDelay) {
         fastGroup.add(item);
       } else {
-        orders.add(createOrder(purchase, List.of(item), rate, services));
+        orders.add(new Order(purchaseId, purchaseDate, List.of(item), transport));
       }
     }
 
     if (!fastGroup.isEmpty()) {
-      orders.add(createOrder(purchase, fastGroup, rate, services));
+      orders.add(new Order(purchaseId, purchaseDate, fastGroup, transport));
     }
 
     Collections.sort(orders);
@@ -52,12 +50,5 @@ public class DeliveryTimeSplitStrategy implements OrderSplitStrategy {
       total += item.getBaseDeliveryTime();
     }
     return total / (double) items.size();
-  }
-
-  private Order createOrder(
-      Purchase purchase, List<PurchaseItem> items, ShippingRate rate, List<ExtraService> services) {
-    Order order = new Order(purchase.getPurchaseId(), purchase.getPurchaseDate(), items, rate);
-    order.addExtraServices(services);
-    return order;
   }
 }

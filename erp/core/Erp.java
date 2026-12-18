@@ -139,7 +139,8 @@ class Erp implements Serializable {
    * @throws UnknownCompanyByIdException if company does not exist */
   public Basket getOrCreateBasket(String email, int companyId)
       throws UnknownClientByEmailException, UnknownCompanyByIdException {
-    return getClientByEmail(email).getOrCreateBasket(getCompanyById(companyId));
+    return getClientByEmail(email)
+        .getOrCreateBasket(getCompanyById(companyId), _config.getDefaultSplitStrategy());
   }
 
   /** Checks whether a client already owns a basket at a company.

@@ -1,9 +1,8 @@
 package erp.core.strategy;
 
-import erp.core.ExtraService;
-import erp.core.ShippingRate;
 import erp.core.purchase.Order;
-import erp.core.purchase.Purchase;
+import erp.core.purchase.PurchaseItem;
+import erp.core.transport.OrderTransport;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,15 +20,10 @@ public class SingleOrderSplitStrategy implements OrderSplitStrategy {
   }
 
   @Override
-  public List<Order> splitOrders(Purchase purchase, ShippingRate rate, List<ExtraService> services) {
-    Order order = new Order(
-        purchase.getPurchaseId(),
-        purchase.getPurchaseDate(),
-        purchase.getPurchaseItems(),
-        rate);
-    order.addExtraServices(services);
+  public List<Order> splitOrders(
+      int purchaseId, int purchaseDate, List<PurchaseItem> items, OrderTransport transport) {
     List<Order> orders = new ArrayList<>();
-    orders.add(order);
+    orders.add(new Order(purchaseId, purchaseDate, items, transport));
     return orders;
   }
 }

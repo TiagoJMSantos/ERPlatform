@@ -6,6 +6,7 @@ import erp.core.company.Company;
 import erp.core.notification.DefaultNotificationDelivery;
 import erp.core.notification.NotificationDelivery;
 import erp.core.notification.NotificationObserver;
+import erp.core.strategy.OrderSplitStrategy;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -79,12 +80,13 @@ public class Client implements Comparable<Client>, NotificationObserver {
    * Retrieves an existing basket or creates a new one for the specified company.
    *
    * @param company supplying company
+   * @param defaultStrategy default order split strategy for a newly created basket
    * @return the client's basket for that company
    */
-  public Basket getOrCreateBasket(Company company) {
+  public Basket getOrCreateBasket(Company company, OrderSplitStrategy defaultStrategy) {
     Basket basket = _baskets.get(company.getCompanyId());
     if (basket == null) {
-      basket = new Basket(this, company);
+      basket = new Basket(this, company, defaultStrategy);
       _baskets.put(company.getCompanyId(), basket);
     }
     return basket;

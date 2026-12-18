@@ -24,46 +24,25 @@ public class Purchase implements Serializable {
   private final List<PurchaseItem> _purchaseItems;
 
   /**
-   * Creates a purchase.
+   * Creates an immutable purchase with sorted items and orders, registering the client
+   * as an observer of each resulting order.
    *
    * @param id purchase identifier
    * @param date purchase date
    * @param client purchasing client
    * @param company supplying company
+   * @param items fixed-price purchase lines
+   * @param orders resulting split orders
    */
-  public Purchase(int id, int date, Client client, Company company) {
+  public Purchase(int id, int date, Client client, Company company,
+      List<PurchaseItem> items, List<Order> orders) {
     _id = id;
     _date = date;
     _client = client;
     _company = company;
+    _purchaseItems = items == null ? new ArrayList<>() : new ArrayList<>(items);
+    Collections.sort(_purchaseItems);
     _orders = new ArrayList<>();
-    _purchaseItems = new ArrayList<>();
-  }
-
-  /**
-   * Sets the purchased lines, sorted by product identifier.
-   *
-   * @param items purchase lines
-   */
-  public void setPurchaseItems(List<PurchaseItem> items) {
-    if (!_purchaseItems.isEmpty()) {
-      return;
-    }
-    if (items != null) {
-      _purchaseItems.addAll(items);
-      Collections.sort(_purchaseItems);
-    }
-  }
-
-  /**
-   * Sets the split orders, sorted by delivery date and first product identifier.
-   *
-   * @param orders resulting orders
-   */
-  public void setOrders(List<Order> orders) {
-    if (!_orders.isEmpty()) {
-      return;
-    }
     if (orders != null) {
       for (Order order : orders) {
         order.addObserver(_client);

@@ -12,7 +12,6 @@ import erp.core.purchase.Order;
 import erp.core.purchase.Purchase;
 import erp.core.purchase.PurchaseItem;
 import erp.core.strategy.OrderSplitStrategy;
-import erp.core.strategy.SingleOrderSplitStrategy;
 import erp.core.transport.NoTransport;
 import erp.core.transport.OrderTransport;
 import java.io.Serializable;
@@ -34,6 +33,7 @@ public class Basket implements Serializable {
   private final Client _client;
   private final Company _company;
   private final NavigableMap<Integer, BasketItem> _items;
+  private final OrderSplitStrategy _defaultSplitStrategy;
   private OrderSplitStrategy _splitStrategy;
   private ShippingRate _shippingRate;
   private final List<ExtraService> _extraServices;
@@ -43,12 +43,14 @@ public class Basket implements Serializable {
    *
    * @param client client who owns the basket
    * @param company company from which the client intends to buy
+   * @param defaultSplitStrategy default order splitting strategy
    */
-  public Basket(Client client, Company company) {
+  public Basket(Client client, Company company, OrderSplitStrategy defaultSplitStrategy) {
     _client = client;
     _company = company;
     _items = new TreeMap<>();
-    _splitStrategy = new SingleOrderSplitStrategy();
+    _defaultSplitStrategy = defaultSplitStrategy;
+    _splitStrategy = defaultSplitStrategy;
     _shippingRate = null;
     _extraServices = new ArrayList<>();
   }
@@ -161,7 +163,7 @@ public class Basket implements Serializable {
     _items.clear();
     _shippingRate = null;
     _extraServices.clear();
-    _splitStrategy = new SingleOrderSplitStrategy();
+    _splitStrategy = _defaultSplitStrategy;
   }
 
   /**
@@ -182,10 +184,11 @@ public class Basket implements Serializable {
     for (BasketItem item : _items.values()) {
       _company.decreaseStock(item.getProduct(), item.getQuantity());
     }
-    Purchase purchase = new Purchase(purchaseId, currentDate, _client, _company);
-    purchase.setPurchaseItems(purchaseItems);
-    List<Order> orders = _splitStrategy.splitOrders(purchase, _shippingRate, _extraServices);
-    purchase.setOrders(orders);
+    OrderTransport transport = buildTransport();
+    List<Order> orders = _splitStrategy.splitOrders(
+        purchaseId, currentDate, purchaseItems, transport);
+    Purchase purchase = new Purchase(
+        purchaseId, currentDate, _client, _company, purchaseItems, orders);
     _client.addMoneySpent(purchase.calculateTotalPrice());
     _company.registerPurchase(purchase);
     clear();
