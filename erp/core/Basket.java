@@ -25,6 +25,7 @@ import java.util.TreeMap;
  * A client's shopping basket at one company: what it intends to buy, and how it
  * wants the purchase shipped.
  */
+@SuppressWarnings("serial")
 public class Basket implements Serializable {
 
   @java.io.Serial

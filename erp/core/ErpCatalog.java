@@ -28,6 +28,7 @@ import java.util.TreeSet;
 /**
  * Holds entity registries and lookups for companies, clients, and products.
  */
+@SuppressWarnings("serial")
 class ErpCatalog implements Serializable {
 
   @java.io.Serial

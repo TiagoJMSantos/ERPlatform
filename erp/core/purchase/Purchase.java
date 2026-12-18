@@ -11,6 +11,7 @@ import java.util.Locale;
 /**
  * Represents a client's purchase from one company on one date.
  */
+@SuppressWarnings("serial")
 public class Purchase implements Serializable {
 
   @java.io.Serial

@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import erp.core.company.InventoryItemDetails;
 
 /** Common state and behavior shared by all ERP products. */
+@SuppressWarnings("serial")
 public abstract class Product implements Serializable {
 
      @java.io.Serial

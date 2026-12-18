@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /** Represents a client registered in the ERP system. */
+@SuppressWarnings("serial")
 public class Client implements Comparable<Client>, NotificationObserver {
 
   @java.io.Serial

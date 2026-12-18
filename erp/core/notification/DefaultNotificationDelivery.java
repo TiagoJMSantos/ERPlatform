@@ -8,6 +8,7 @@ import java.util.List;
 /**
  * Default notification delivery mechanism storing pending notifications per client.
  */
+@SuppressWarnings("serial")
 public class DefaultNotificationDelivery implements NotificationDelivery {
 
   @java.io.Serial

@@ -32,6 +32,7 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 
 /** The whole ERP system: holds all the state and the domain logic. */
+@SuppressWarnings("serial")
 class Erp implements Serializable {
 
   @java.io.Serial

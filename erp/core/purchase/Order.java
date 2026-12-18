@@ -14,6 +14,7 @@ import java.util.Locale;
 /**
  * Represents one shipment belonging to a purchase.
  */
+@SuppressWarnings("serial")
 public class Order implements Serializable, Comparable<Order> {
 
   @java.io.Serial

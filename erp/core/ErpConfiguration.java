@@ -21,6 +21,7 @@ import java.util.Map;
 /**
  * Holds extensible configuration registries (criteria, rates, services, and split strategies).
  */
+@SuppressWarnings("serial")
 class ErpConfiguration implements Serializable {
 
   @java.io.Serial

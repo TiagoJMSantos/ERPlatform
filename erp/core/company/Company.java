@@ -13,6 +13,8 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+/** Represents a company that supplies products and records purchases. */
+@SuppressWarnings("serial")
 public class Company implements Serializable {
 
      @java.io.Serial
