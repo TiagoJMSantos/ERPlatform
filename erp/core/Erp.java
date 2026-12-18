@@ -22,6 +22,7 @@ import erp.core.product.NationalProduct;
 import erp.core.product.Product;
 import erp.core.purchase.Order;
 import erp.core.purchase.Purchase;
+import erp.core.search.ProductSearchCriterion;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -207,7 +208,7 @@ class Erp implements Serializable {
    * @throws UnknownSearchCriterionException if criterion key is unrecognized */
   public List<Product> searchProducts(String criteria, String term)
       throws UnknownSearchCriterionException {
-    var criterion = _config.getCriterion(criteria);
+    ProductSearchCriterion criterion = _config.getCriterion(criteria);
     if (criterion == null) {
       throw new UnknownSearchCriterionException(criteria);
     }

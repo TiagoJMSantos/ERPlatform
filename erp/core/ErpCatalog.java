@@ -55,7 +55,7 @@ class ErpCatalog implements Serializable {
     if (name == null || email == null || name.trim().isEmpty() || email.trim().isEmpty()) {
       throw new IllegalArgumentException("Invalid client arguments");
     }
-    String key = email.trim().toLowerCase(Locale.ROOT);
+    String key = email.toLowerCase(Locale.ROOT);
     if (_clients.containsKey(key)) {
       throw new DuplicateClientException(key);
     }
@@ -112,7 +112,7 @@ class ErpCatalog implements Serializable {
   }
 
   Client getClientByEmail(String email) throws UnknownClientByEmailException {
-    Client client = email == null ? null : _clients.get(email.trim().toLowerCase(Locale.ROOT));
+    Client client = email == null ? null : _clients.get(email.toLowerCase(Locale.ROOT));
     if (client == null) {
       throw new UnknownClientByEmailException(email);
     }
