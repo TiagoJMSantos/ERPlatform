@@ -7,7 +7,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-import erp.core.exception.*;
+import erp.core.exception.DuplicateClientException;
+import erp.core.exception.InvalidPriceMultiplierException;
+import erp.core.exception.InvalidStockChangingException;
+import erp.core.exception.InvalidStockCreatingException;
+import erp.core.exception.UnknownCategoryException;
+import erp.core.exception.UnknownCompanyByIdException;
+import erp.core.exception.UnknownProductByIdException;
+import erp.core.exception.UnrecognizedEntryException;
 
 /** Parses the textual import format and delegates registrations to an ERP manager. */
 class Parser {

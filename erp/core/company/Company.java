@@ -2,7 +2,9 @@ package erp.core.company;
 import erp.core.client.Client;
 import erp.core.product.Product;
 import erp.core.purchase.Purchase;
-import erp.core.exception.*;
+import erp.core.exception.InvalidPriceMultiplierException;
+import erp.core.exception.InvalidStockChangingException;
+import erp.core.exception.InvalidStockCreatingException;
 
 import java.io.Serializable;
 

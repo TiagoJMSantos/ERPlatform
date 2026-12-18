@@ -7,7 +7,7 @@ import erp.core.exception.DuplicateClientException;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 
 /** 
  * Registers a client. Asks the name and email of the new client to the user. The e-mail

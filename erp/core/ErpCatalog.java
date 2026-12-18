@@ -4,10 +4,26 @@ import erp.core.search.ProductSearchCriterion;
 import erp.core.client.Client;
 import erp.core.company.Company;
 import erp.core.company.InventoryItemDetails;
-import erp.core.exception.*;
+import erp.core.exception.DuplicateClientException;
+import erp.core.exception.InvalidPriceMultiplierException;
+import erp.core.exception.InvalidStockChangingException;
+import erp.core.exception.InvalidStockCreatingException;
+import erp.core.exception.UnknownClientByEmailException;
+import erp.core.exception.UnknownCompanyByIdException;
+import erp.core.exception.UnknownProductByIdException;
 import erp.core.product.Product;
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.NavigableSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Holds entity registries and lookups for companies, clients, and products.

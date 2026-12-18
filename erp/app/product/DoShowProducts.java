@@ -3,7 +3,7 @@ package erp.app.product;
 import java.util.List;
 
 import erp.core.ErpManager;
-import erp.core.product.*;
+import erp.core.product.Product;
 
 import pt.tecnico.uilib.menus.Command;
 

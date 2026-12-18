@@ -2,6 +2,7 @@ package erp.core.search;
 
 import erp.core.product.Product;
 
+/** Matches products belonging to the requested category. */
 public class CategorySearchCriterion implements ProductSearchCriterion {
 
   @java.io.Serial

@@ -6,14 +6,13 @@ import erp.core.company.Company;
 import erp.core.notification.DefaultNotificationDelivery;
 import erp.core.notification.NotificationDelivery;
 import erp.core.notification.NotificationObserver;
-import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /** Represents a client registered in the ERP system. */
-public class Client implements Serializable, Comparable<Client>, NotificationObserver {
+public class Client implements Comparable<Client>, NotificationObserver {
 
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;

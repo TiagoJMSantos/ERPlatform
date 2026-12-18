@@ -1,12 +1,11 @@
 package erp.core;
 
 import erp.core.transport.OrderTransport;
-import java.io.Serializable;
 
 /**
  * Represents a transport modality rate with its tariff cost and transit time.
  */
-public class ShippingRate implements OrderTransport, Serializable {
+public class ShippingRate implements OrderTransport {
 
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;

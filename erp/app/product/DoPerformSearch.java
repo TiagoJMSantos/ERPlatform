@@ -29,7 +29,7 @@ class DoPerformSearch extends Command<ErpManager> {
       }
       _display.display();
     } catch (UnknownSearchCriterionException e) {
-      _display.popup(e.getMessage());
+      throw new IllegalStateException(e);
     }
   }
 }

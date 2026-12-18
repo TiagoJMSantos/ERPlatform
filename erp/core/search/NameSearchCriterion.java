@@ -2,6 +2,7 @@ package erp.core.search;
 
 import erp.core.product.Product;
 
+/** Matches products whose name equals the requested term (case-insensitive). */
 public class NameSearchCriterion implements ProductSearchCriterion {
 
   @java.io.Serial

@@ -4,11 +4,15 @@ import erp.app.exception.UnknownCompanyKeyException;
 import erp.app.exception.UnknownProductKeyException;
 
 import erp.core.ErpManager;
-import erp.core.exception.*;
+import erp.core.exception.InvalidPriceMultiplierException;
+import erp.core.exception.InvalidStockChangingException;
+import erp.core.exception.InvalidStockCreatingException;
+import erp.core.exception.UnknownCompanyByIdException;
+import erp.core.exception.UnknownProductByIdException;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Changes what a company holds of a product — the amount is added to its

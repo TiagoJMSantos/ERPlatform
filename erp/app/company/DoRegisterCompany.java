@@ -5,7 +5,7 @@ import erp.core.ErpManager;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Register a new company.

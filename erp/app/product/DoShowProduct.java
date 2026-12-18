@@ -2,12 +2,12 @@ package erp.app.product;
 
 import erp.app.exception.UnknownProductKeyException;
 import erp.core.ErpManager;
-import erp.core.product.*;
+import erp.core.product.Product;
 import erp.core.exception.UnknownProductByIdException;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Show a specific product.

@@ -7,7 +7,7 @@ import erp.core.exception.UnknownCategoryException;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Registers a product in the system's global registry. The extra fields of the

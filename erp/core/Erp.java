@@ -1,13 +1,34 @@
 package erp.core;
 
 import erp.core.client.Client;
-import erp.core.company.*;
-import erp.core.exception.*;
-import erp.core.product.*;
-import erp.core.purchase.*;
+import erp.core.company.Company;
+import erp.core.company.InventoryItemDetails;
+import erp.core.exception.DuplicateClientException;
+import erp.core.exception.InsufficientInventoryException;
+import erp.core.exception.InvalidPriceMultiplierException;
+import erp.core.exception.InvalidStockChangingException;
+import erp.core.exception.InvalidStockCreatingException;
+import erp.core.exception.UnknownCategoryException;
+import erp.core.exception.UnknownClientByEmailException;
+import erp.core.exception.UnknownCompanyByIdException;
+import erp.core.exception.UnknownProductByIdException;
+import erp.core.exception.UnknownPurchaseByIdException;
+import erp.core.exception.UnknownSearchCriterionException;
+import erp.core.exception.UnrecognizedEntryException;
+import erp.core.product.Category;
+import erp.core.product.ImportedProduct;
+import erp.core.product.NationalProduct;
+import erp.core.product.Product;
+import erp.core.purchase.Order;
+import erp.core.purchase.Purchase;
 import java.io.IOException;
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 /** The whole ERP system: holds all the state and the domain logic. */
 class Erp implements Serializable {

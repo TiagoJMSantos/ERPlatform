@@ -2,6 +2,7 @@ package erp.core.search;
 
 import erp.core.product.Product;
 
+/** Matches imported products originating from the requested country. */
 public class OriginSearchCriterion implements ProductSearchCriterion {
 
   @java.io.Serial

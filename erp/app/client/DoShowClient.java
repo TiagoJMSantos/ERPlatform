@@ -1,13 +1,13 @@
 package erp.app.client;
 
 import erp.core.ErpManager;
-import erp.core.client.*;
+import erp.core.client.Client;
 import erp.core.exception.UnknownClientByEmailException;
 import erp.app.exception.UnknownClientKeyException;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Show a specific client. Asks the id of the client to show, and then show it to the user.
