@@ -56,20 +56,11 @@ public class Order implements Serializable, Comparable<Order> {
     }
   }
 
-  /** @param service additional service to decorate onto this order's transport */
+  /** Adds an extra service to decorate onto this order's transport.
+   * @param service additional service to decorate onto this order's transport */
   public void addExtraService(ExtraService service) {
     if (service != null) {
       _transport = service.decorate(_transport);
-    }
-  }
-
-  /** @param services ordered list of additional services to attach */
-  public void addExtraServices(List<ExtraService> services) {
-    if (services == null) {
-      return;
-    }
-    for (ExtraService service : services) {
-      addExtraService(service);
     }
   }
 

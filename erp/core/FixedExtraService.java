@@ -40,19 +40,21 @@ public class FixedExtraService implements ExtraService {
     return _name;
   }
 
-  @Override
+  /** Returns the additional monetary cost contributed by this service.
+   * @return additional monetary cost */
   public int getCost() {
     return _cost;
   }
 
-  @Override
+  /** Returns the additional processing time contributed by this service.
+   * @return additional processing time in days */
   public int getProcessingTime() {
     return _processingTime;
   }
 
   @Override
   public OrderTransport decorate(OrderTransport transport) {
-    return new ExtraServiceDecorator(transport, this);
+    return new ExtraServiceDecorator(transport, _name, _cost, _processingTime);
   }
 
   @Override

@@ -30,7 +30,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 
@@ -38,10 +37,7 @@ import java.util.List;
  * The façade of the ERP core: the single entry point through which the
  * application interacts with the domain.
  */
-public class ErpManager implements Serializable {
-
-  @java.io.Serial
-  private static final long serialVersionUID = 202608261200L;
+public class ErpManager {
 
   private Erp _erp = new Erp();
   private boolean _changed = false;
@@ -313,7 +309,8 @@ public class ErpManager implements Serializable {
   public void importFile(String filename) throws ImportFileException {
     try {
       if (filename != null && !filename.isEmpty()) {
-        _erp.importFile(this, filename);
+        _erp.importFile(filename);
+        _changed = true;
       }
     } catch (IOException | UnrecognizedEntryException e) {
       throw new ImportFileException(filename, e);

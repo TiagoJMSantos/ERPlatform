@@ -16,7 +16,7 @@ import erp.core.exception.UnknownCompanyByIdException;
 import erp.core.exception.UnknownProductByIdException;
 import erp.core.exception.UnrecognizedEntryException;
 
-/** Parses the textual import format and delegates registrations to an ERP manager. */
+/** Parses the textual import format and delegates registrations to an ERP instance. */
 class Parser {
      
      @FunctionalInterface
@@ -28,16 +28,16 @@ class Parser {
           UnknownCompanyByIdException, UnknownProductByIdException;
      }
 
-     private final ErpManager _manager;
+     private final Erp _erp;
      private final Map<String, EntryParser> _parsers = new HashMap<>();
      
      /**
-      * Creates a parser connected to an ERP manager.
+      * Creates a parser connected to an ERP instance.
       *
-      * @param manager manager that receives parsed entities
+      * @param erp ERP instance that receives parsed entities
       */
-     Parser(ErpManager manager) {
-          _manager = manager;
+     Parser(Erp erp) {
+          _erp = erp;
           _parsers.put("COMPANY", this::parseCompany);
           _parsers.put("IMPORTED", this::parseImported);
           _parsers.put("NATIONAL", this::parseNational);
@@ -97,7 +97,7 @@ class Parser {
      private void parseCompany(String[] components, String line) 
      throws UnrecognizedEntryException {
           checkCorrectNumberOfFields(components, 2, line);
-          _manager.registerCompany(components[1]);
+          _erp.registerCompany(components[1]);
      }
      
      // IMPORTED:nome:prec¸oBase:categoria:prazo:paisOrigem:taxa
@@ -107,7 +107,7 @@ class Parser {
           int amount = Integer.valueOf(components[2]);
           int baseDeliveryTime = Integer.valueOf(components[4]);
           double tariff = Double.valueOf(components[6]);
-          _manager.registerImportedProduct(components[1], amount, 
+          _erp.registerImportedProduct(components[1], amount, 
                baseDeliveryTime, components[3],
           components[5], tariff);
      }
@@ -119,14 +119,14 @@ class Parser {
           checkCorrectNumberOfFields(components, 5, line);
           int amount = Integer.valueOf(components[2]);
           int baseDeliveryTime = Integer.valueOf(components[4]);
-          _manager.registerNationalProduct(components[1], 
+          _erp.registerNationalProduct(components[1], 
                amount, baseDeliveryTime, components[3]);
      }
      
      private void parseClient(String[] components, String line) 
      throws UnrecognizedEntryException, DuplicateClientException {
           checkCorrectNumberOfFields(components, 3, line);
-          _manager.registerClient(components[1], components[2]);
+          _erp.registerClient(components[1], components[2]);
      }
      
      // SUPPLY:idEmpresa:idProduto:unidades:factor 
@@ -140,7 +140,7 @@ class Parser {
           int productId = Integer.valueOf(components[2]);
           int amount = Integer.valueOf(components[3]);
           double priceMultiplier = Double.valueOf(components[4]);
-          _manager.updateStock(companyId, productId, amount, priceMultiplier);
+          _erp.updateStock(companyId, productId, amount, priceMultiplier);
      }
      
      // RATE:modalidade:custo:dias
@@ -150,7 +150,7 @@ class Parser {
           String modality = components[1];
           int cost = Integer.parseInt(components[2]);
           int days = Integer.parseInt(components[3]);
-          _manager.registerShippingRate(modality, cost, days);
+          _erp.config().registerShippingRate(modality, cost, days);
      }
      
 }

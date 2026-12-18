@@ -53,13 +53,15 @@ public class InventoryItemDetails implements Serializable {
 
      }
 
-     /** @param delta amount to add to the available stock */
-     public void changeAmount(int delta) {
+     /** Adds a delta to the available stock.
+      * @param delta amount to add to the available stock */
+     void changeAmount(int delta) {
           this._amount += delta;
      }
 
-     /** @param priceMultiplier new selling-price multiplier */
-     public void changeMultiplier(double priceMultiplier) {
+     /** Updates the selling-price multiplier.
+      * @param priceMultiplier new selling-price multiplier */
+     void changeMultiplier(double priceMultiplier) {
           this._priceMultiplier = priceMultiplier;
      }
      

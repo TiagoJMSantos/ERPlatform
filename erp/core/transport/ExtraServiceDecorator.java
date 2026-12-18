@@ -1,43 +1,52 @@
 package erp.core.transport;
 
-import erp.core.ExtraService;
-
 /**
- * Concrete Decorator adding an {@link ExtraService}'s cost, time, and label.
+ * Concrete Decorator adding a fixed-cost extra service's cost, time, and label.
  */
 public class ExtraServiceDecorator extends TransportDecorator {
 
   @java.io.Serial
   private static final long serialVersionUID = 202608261200L;
 
-  private final ExtraService _service;
+  private final String _serviceName;
+  private final int _cost;
+  private final int _processingTime;
 
   /**
-   * Decorates a transport component with an additional service.
+   * Decorates a transport component with an additional fixed-cost service.
    *
    * @param wrapped underlying transport component
-   * @param service additional service to apply
+   * @param serviceName unique service identifier
+   * @param cost additional monetary cost per order
+   * @param processingTime additional preparation time in days
+   * @throws IllegalArgumentException if arguments are invalid
    */
-  public ExtraServiceDecorator(OrderTransport wrapped, ExtraService service) {
+  public ExtraServiceDecorator(
+      OrderTransport wrapped, String serviceName, int cost, int processingTime) {
     super(wrapped);
-    if (service == null) {
-      throw new IllegalArgumentException("Extra service cannot be null");
+    if (serviceName == null || serviceName.trim().isEmpty()) {
+      throw new IllegalArgumentException("Invalid extra service name");
     }
-    _service = service;
+    if (cost < 0 || processingTime < 0) {
+      throw new IllegalArgumentException("Cost and processing time must be non-negative");
+    }
+    _serviceName = serviceName.trim();
+    _cost = cost;
+    _processingTime = processingTime;
   }
 
   @Override
   public int getCost() {
-    return super.getCost() + _service.getCost();
+    return super.getCost() + _cost;
   }
 
   @Override
   public int getDeliveryTime() {
-    return super.getDeliveryTime() + _service.getProcessingTime();
+    return super.getDeliveryTime() + _processingTime;
   }
 
   @Override
   public String getServicesSuffix() {
-    return "+" + _service.getName() + super.getServicesSuffix();
+    return "+" + _serviceName + super.getServicesSuffix();
   }
 }

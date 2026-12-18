@@ -285,13 +285,12 @@ class Erp implements Serializable {
   }
 
   /** Imports initial domain entities from a UTF-8 text file.
-   * @param erpManager manager to receive parsed entities
    * @param filename input file path
    * @throws UnrecognizedEntryException if an entry cannot be parsed
    * @throws IOException if an I/O error occurs */
-  void importFile(ErpManager erpManager, String filename)
+  void importFile(String filename)
       throws UnrecognizedEntryException, IOException {
-    new Parser(erpManager).parseFile(filename);
+    new Parser(this).parseFile(filename);
   }
 
   private void advanceOneDay() {

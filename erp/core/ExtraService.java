@@ -12,14 +12,6 @@ public interface ExtraService extends Serializable {
    * @return service identifier */
   String getName();
 
-  /** Returns the additional monetary cost contributed by this service.
-   * @return additional monetary cost */
-  int getCost();
-
-  /** Returns the additional processing time contributed by this service.
-   * @return additional processing time in days */
-  int getProcessingTime();
-
   /**
    * Wraps an order transport component with this extra service.
    *
