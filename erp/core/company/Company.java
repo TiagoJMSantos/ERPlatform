@@ -27,10 +27,10 @@ public class Company implements Serializable {
      private final NavigableMap<Integer, Purchase> _purchases;
 
      /**
-      * Constructor of class Company, receives the id of the new company and it corresponding name,
-      * also starts the uninitialized variables (_inventoryItemDetails, _clients, _purchases)
-      * @param id
-      * @param name
+      * Constructor of class Company, receives the id of the new company and its corresponding name,
+      * and initializes the inventory, client, and purchase registries.
+      * @param id company identifier
+      * @param name company name
       */
      public Company(int id, String name) {
           this._id = id;
@@ -41,26 +41,26 @@ public class Company implements Serializable {
      }
 
      /**
-      * Getter responsible for returning the company's id
-      * @return
+      * Returns the company's identifier.
+      * @return company identifier
       */
      public int getCompanyId() {
           return this._id;
      }
 
      /**
-      * Getter responsible for returning the company's name
-      * @return
+      * Returns the company's name.
+      * @return company name
       */
      public String getCompanyName() {
           return this._name;
      }
 
      /**
-      * Verifies if the Company contains the product in its Inventory and the product has more than
-      * 0 units in it's stock.
-      * @param product
-      * @return
+      * Verifies if the company contains the product in its inventory with more than
+      * 0 units in stock.
+      * @param product product to check
+      * @return {@code true} if the product is supplied with positive stock
       */
      public boolean supplies(Product product) {
           int prodId = product.getId();
@@ -83,7 +83,7 @@ public class Company implements Serializable {
      InvalidPriceMultiplierException, InvalidStockChangingException, 
      InvalidStockCreatingException {
           if (!(newMultiplier > 0))
-               throw new InvalidPriceMultiplierException("" + newMultiplier);
+               throw new InvalidPriceMultiplierException(String.valueOf(newMultiplier));
 
           int prodId = product.getId();
 
@@ -91,16 +91,16 @@ public class Company implements Serializable {
                InventoryItemDetails inventoryItem = _inventoryItemDetails.get(prodId);
 
                if (inventoryItem.getAmount() == 0 && stockDelta <= 0)
-                    throw new InvalidStockCreatingException("" + stockDelta);
+                    throw new InvalidStockCreatingException(String.valueOf(stockDelta));
 
                if (inventoryItem.getAmount() + stockDelta < 0)
-                    throw new InvalidStockChangingException("" + stockDelta);
+                    throw new InvalidStockChangingException(String.valueOf(stockDelta));
                
                inventoryItem.changeAmount(stockDelta);
                inventoryItem.changeMultiplier(newMultiplier);
           } else {
                if (stockDelta <= 0) {
-                    throw new InvalidStockCreatingException("" + stockDelta);
+                    throw new InvalidStockCreatingException(String.valueOf(stockDelta));
                } 
 
                InventoryItemDetails newItem = new 
@@ -120,7 +120,9 @@ public class Company implements Serializable {
           .toList();
      }
 
-     /** @param product product to look up @return its inventory detail, if present */
+     /** Returns the inventory detail for the given product, if present.
+      * @param product product to look up
+      * @return its inventory detail, if present */
      public InventoryItemDetails getInventoryDetail(Product product) {
           return _inventoryItemDetails.get(product.getId());
      }
@@ -168,8 +170,7 @@ public class Company implements Serializable {
      /** @return company identifier and name in display format */
      @Override 
      public String toString() {
-          String result = "" + this._id + " - " + this._name;
-          return result;
+          return this._id + " - " + this._name;
      }
 
 }

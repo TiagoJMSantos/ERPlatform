@@ -1,6 +1,7 @@
 package erp.core.product;
 /** A product whose recommended price includes an import tariff. */
 public class ImportedProduct extends Product {
+     @java.io.Serial
      private static final long serialVersionUID = 202608261200L;
      private final String _country;
      private final double _tariff;
@@ -38,12 +39,16 @@ public class ImportedProduct extends Product {
           return this._tariff;
      }
      
-     /** @return recommended price after applying the customs tariff */
+     /** Returns the recommended price after applying the customs tariff.
+      * @return recommended price after applying the customs tariff */
+     @Override
      public double calculateRecommendedPrice() {
           return getBasePrice() * (100 + this._tariff) / 100;
      }
 
-     /** @return product type label */
+     /** Returns the product type label.
+      * @return product type label */
+     @Override
      public String getType() {
           return "IMPORTADO";
      }
