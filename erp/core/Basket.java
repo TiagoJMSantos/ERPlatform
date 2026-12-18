@@ -13,6 +13,8 @@ import erp.core.purchase.Purchase;
 import erp.core.purchase.PurchaseItem;
 import erp.core.strategy.OrderSplitStrategy;
 import erp.core.strategy.SingleOrderSplitStrategy;
+import erp.core.transport.NoTransport;
+import erp.core.transport.OrderTransport;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -206,13 +208,16 @@ public class Basket implements Serializable {
     return items;
   }
 
-  private String getTransportDescription() {
-    String head = _shippingRate == null ? "SEM TRANSPORTE" : _shippingRate.toString();
-    StringBuilder sb = new StringBuilder(head);
-    for (int i = _extraServices.size() - 1; i >= 0; i--) {
-      sb.append('+').append(_extraServices.get(i).toString());
+  private OrderTransport buildTransport() {
+    OrderTransport transport = _shippingRate == null ? new NoTransport() : _shippingRate;
+    for (ExtraService service : _extraServices) {
+      transport = service.decorate(transport);
     }
-    return sb.toString();
+    return transport;
+  }
+
+  private String getTransportDescription() {
+    return buildTransport().getDescription();
   }
 
   /** @return basket header and indented product lines in display format */

@@ -36,8 +36,8 @@ class ErpConfiguration implements Serializable {
     _searchCriteria.put("CATEGORIA", new CategorySearchCriterion());
     _searchCriteria.put("ORIGEM", new OriginSearchCriterion());
 
-    _extraServices.put("EMBRULHO", new ExtraService("EMBRULHO", 2, 1));
-    _extraServices.put("CARTAO_OFERTA", new ExtraService("CARTAO_OFERTA", 1, 0));
+    _extraServices.put("EMBRULHO", new FixedExtraService("EMBRULHO", 2, 1));
+    _extraServices.put("CARTAO_OFERTA", new FixedExtraService("CARTAO_OFERTA", 1, 0));
 
     _splitStrategies.put("UNICA", new SingleOrderSplitStrategy());
     _splitStrategies.put("PRAZO", new DeliveryTimeSplitStrategy());
@@ -81,7 +81,7 @@ class ErpConfiguration implements Serializable {
   }
 
   void registerExtraService(String name, int cost, int days) {
-    ExtraService service = new ExtraService(name, cost, days);
+    ExtraService service = new FixedExtraService(name, cost, days);
     _extraServices.put(service.getName(), service);
   }
 
