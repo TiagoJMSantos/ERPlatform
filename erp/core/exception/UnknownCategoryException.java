@@ -12,9 +12,4 @@ public class UnknownCategoryException extends Exception {
   public UnknownCategoryException(String errorMessage) {
     super(errorMessage);
   }
-
-  public UnknownCategoryException(String errorMessage, Throwable err) {
-    super(errorMessage, err);
-  }
-  
 }

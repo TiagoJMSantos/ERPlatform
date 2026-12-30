@@ -3,9 +3,8 @@ package erp.app.client;
 import java.util.Collection;
 
 import erp.core.ErpManager;
-import erp.core.client.*;
+import erp.core.client.Client;
 import pt.tecnico.uilib.menus.Command;
-import pt.tecnico.uilib.menus.CommandException;
 
 /**
  * Show all clients (ordered lexicographically by name).

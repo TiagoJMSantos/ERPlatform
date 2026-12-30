@@ -7,7 +7,7 @@ import erp.core.exception.UnknownCategoryException;
 
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 
 /**
  * Registers a product in the system's global registry. The extra fields of the
@@ -54,8 +54,10 @@ class DoRegisterProduct extends Command<ErpManager> {
       int id;
       if ("NACIONAL".equals(type)) {
         id = _receiver.registerNationalProduct(name, price, deliveryTime, category);
-      } else {
+      } else if ("IMPORTADO".equals(type)) {
         id = registerImportedProduct(name, price, deliveryTime, category);
+      } else {
+        throw new ProductRegistrationFailedException(name);
       }
 
       _display.popup(Message.registrationSuccessful(id));

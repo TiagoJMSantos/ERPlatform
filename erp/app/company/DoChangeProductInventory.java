@@ -2,13 +2,14 @@ package erp.app.company;
 
 import erp.app.exception.UnknownCompanyKeyException;
 import erp.app.exception.UnknownProductKeyException;
-
 import erp.core.ErpManager;
-import erp.core.exception.*;
-
+import erp.core.exception.InvalidPriceMultiplierException;
+import erp.core.exception.InvalidStockChangingException;
+import erp.core.exception.InvalidStockCreatingException;
+import erp.core.exception.UnknownCompanyByIdException;
+import erp.core.exception.UnknownProductByIdException;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
 
 /**
  * Changes what a company holds of a product — the amount is added to its
@@ -22,22 +23,18 @@ class DoChangeProductInventory extends Command<ErpManager> {
 
   DoChangeProductInventory(ErpManager receiver) {
     super(Label.CHANGE_PRODUCT_INVENTORY, receiver);
+    addIntegerField("companyId", Prompt.companyId());
+    addIntegerField("productId", erp.app.product.Prompt.productId());
+    addIntegerField("amount", Prompt.amountToUpdate());
+    addRealField("multiplier", Prompt.priceFactor());
   }
 
   @Override
   protected final void execute() throws CommandException {
-    Form form = new Form();
-
-    form.addIntegerField("companyId", Prompt.companyId());
-    form.addIntegerField("productId", erp.app.product.Prompt.productId());
-    form.addIntegerField("amount", Prompt.amountToUpdate());
-    form.addRealField("multiplier", Prompt.priceFactor());
-    form.parse();
-
-    int companyId = form.integerField("companyId");
-    int productId = form.integerField("productId");
-    int amount = form.integerField("amount");
-    double multiplier = form.realField("multiplier");
+    int companyId = integerField("companyId");
+    int productId = integerField("productId");
+    int amount = integerField("amount");
+    double multiplier = realField("multiplier");
 
     try {
       _receiver.updateStock(companyId, productId, amount, multiplier);
@@ -46,8 +43,8 @@ class DoChangeProductInventory extends Command<ErpManager> {
       throw new UnknownCompanyKeyException(companyId);
     } catch (UnknownProductByIdException e) {
       throw new UnknownProductKeyException(productId);
-    } catch (InvalidPriceMultiplierException |
-       InvalidStockChangingException | InvalidStockCreatingException e) {
+    } catch (InvalidPriceMultiplierException
+        | InvalidStockChangingException | InvalidStockCreatingException e) {
       _display.popup(Message.cannotChangeInventory(productId));
     }
   }

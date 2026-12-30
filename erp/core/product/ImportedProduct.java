@@ -1,10 +1,10 @@
 package erp.core.product;
 /** A product whose recommended price includes an import tariff. */
 public class ImportedProduct extends Product {
+     @java.io.Serial
      private static final long serialVersionUID = 202608261200L;
      private final String _country;
      private final double _tariff;
-     private final int _internationalDeliveryTime;
 
      /**
       * Creates an imported product.
@@ -22,7 +22,6 @@ public class ImportedProduct extends Product {
           super(id, name, basePrice, baseDeliveryTime, category);
           this._country = country;
           this._tariff = tariff;
-          this._internationalDeliveryTime = baseDeliveryTime + 1;
 
      }
 
@@ -32,25 +31,24 @@ public class ImportedProduct extends Product {
 
      @Override
      public boolean hasOriginCountry(String country) {
-          return country != null && this._country.equalsIgnoreCase(country.trim());
+          return country != null && this._country.equalsIgnoreCase(country);
      }
 
      /** @return customs tariff percentage */
      public double getTariff() {
           return this._tariff;
      }
-
-     /** @return international delivery time in days */
-     public int getDeliveryTime() {
-          return this._internationalDeliveryTime;
-     }
      
-     /** @return recommended price after applying the customs tariff */
+     /** Returns the recommended price after applying the customs tariff.
+      * @return recommended price after applying the customs tariff */
+     @Override
      public double calculateRecommendedPrice() {
           return getBasePrice() * (100 + this._tariff) / 100;
      }
 
-     /** @return product type label */
+     /** Returns the product type label.
+      * @return product type label */
+     @Override
      public String getType() {
           return "IMPORTADO";
      }

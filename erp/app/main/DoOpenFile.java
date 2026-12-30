@@ -2,11 +2,10 @@ package erp.app.main;
 
 import erp.app.exception.FileOpenFailedException;
 import erp.core.ErpManager;
-import erp.core.exception.ImportFileException;
 import erp.core.exception.UnavailableFileException;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import pt.tecnico.uilib.forms.*;
+import pt.tecnico.uilib.forms.Form;
 import java.io.IOException;
 import erp.core.exception.MissingFileAssociationException;
 
@@ -21,34 +20,33 @@ class DoOpenFile extends Command<ErpManager> {
      addStringField("filename", Prompt.openFile());
    }
 
-   @Override
-   protected final void execute() throws CommandException {
-      if (_receiver.hasChanged()) {
-        if (Form.confirm(Prompt.saveBeforeExit())) {
-          try {
-            if (!_receiver.hasAssociatedFile()) {
-              Form form = new Form();
-              form.addStringField("filename", Prompt.newSaveAs());
-              form.parse();
-      
-              String filename = form.stringField("filename");
-              _receiver.saveAs(filename);
-            } else if (_receiver.hasChanged()) {
-              _receiver.save();
-            }
-          } catch (MissingFileAssociationException | IOException e) {
-            throw new FileOpenFailedException(e);
-          }
-        }
+  @Override
+  protected final void execute() throws CommandException {
+    if (_receiver.hasChanged() && Form.confirm(Prompt.saveBeforeExit())) {
+      saveCurrentState();
+    }
+
+    String filename = stringField("filename");
+
+    try {
+      _receiver.load(filename);
+    } catch (UnavailableFileException err) {
+      throw new FileOpenFailedException(err);
+    }
+  }
+
+  private void saveCurrentState() throws FileOpenFailedException {
+    try {
+      if (!_receiver.hasAssociatedFile()) {
+        Form form = new Form();
+        form.addStringField("filename", Prompt.newSaveAs());
+        form.parse();
+        _receiver.saveAs(form.stringField("filename"));
+      } else {
+        _receiver.save();
       }
-
-      String filename = stringField("filename");
-
-      try {
-        _receiver.load(filename);
-      } catch(UnavailableFileException err) {
-        throw new FileOpenFailedException(err);
-      }
-
-   }
+    } catch (MissingFileAssociationException | IOException e) {
+      throw new FileOpenFailedException(e);
+    }
+  }
 }

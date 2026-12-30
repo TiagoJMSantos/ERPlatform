@@ -2,6 +2,7 @@ package erp.core.product;
  
 /** A product whose recommended price depends on total available stock. */
 public class NationalProduct extends Product {
+     @java.io.Serial
      private static final long serialVersionUID = 202608261200L;
 
      /**
@@ -16,7 +17,9 @@ public class NationalProduct extends Product {
           super(id, name, basePrice, baseDeliveryTime, category);
      }
 
-     /** @return recommended price based on the current total stock */
+     /** Returns the recommended price based on the current total stock.
+      * @return recommended price based on the current total stock */
+     @Override
      public double calculateRecommendedPrice() {
           int totalUnits = getTotalUnits();
           int basePrice = getBasePrice();
@@ -31,7 +34,9 @@ public class NationalProduct extends Product {
           
      }
 
-     /** @return product type label */
+     /** Returns the product type label.
+      * @return product type label */
+     @Override
      public String getType() {
           return "NACIONAL";
      }

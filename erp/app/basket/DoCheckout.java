@@ -1,9 +1,11 @@
 package erp.app.basket;
 
-import erp.core.ErpManager;
+import erp.app.exception.NotEnoughInventoryException;
 import erp.core.Basket;
+import erp.core.ErpManager;
+import erp.core.exception.InsufficientInventoryException;
+import erp.core.purchase.Purchase;
 import pt.tecnico.uilib.menus.CommandException;
-//FIXME maybe import classes
 
 /**
  * Turns the basket into a purchase, shows it, and closes the menu.
@@ -15,11 +17,16 @@ import pt.tecnico.uilib.menus.CommandException;
 class DoCheckout extends BasketCommand {
 
   DoCheckout(ErpManager manager, Basket basket) {
-    super(true, Label.CHECKOUT, manager, basket, x -> true /* FIXME correct validity condition */);
+    super(true, Label.CHECKOUT, manager, basket, Basket::canCheckout);
   }
 
   @Override
   protected final void execute() throws CommandException {
-    //FIXME implement command
+    try {
+      Purchase purchase = _manager.checkoutBasket(_receiver);
+      _display.popup(purchase.toDetailedString());
+    } catch (InsufficientInventoryException e) {
+      throw new NotEnoughInventoryException(e.getProductId());
+    }
   }
 }

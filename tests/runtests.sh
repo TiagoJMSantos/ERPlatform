@@ -56,6 +56,9 @@ for input_file in "$TEST_DIR"/*.in; do
     if [ "$test_number" -eq 173 ]; then
         echo -e "\n${GREEN}${BOLD}========== COMPRAS, CABAZ E ROBUSTEZ (I-173..I-185) ==========${NC}"
     fi
+    if [ "$test_number" -eq 186 ]; then
+        echo -e "\n${CYAN}${BOLD}========== ENTREGA FINAL: ENCOMENDAS, CABAZ E NOTIFICAÇÕES (I-186..I-225) ==========${NC}"
+    fi
     output_file="$TEST_DIR/$test_name.outhyp"
     expected_file="$TEST_DIR/$test_name.expect"
     import_file="$TEST_DIR/$test_name.import"

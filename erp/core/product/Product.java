@@ -1,12 +1,14 @@
 package erp.core.product;
 
 import java.io.Serializable;
+import java.util.Locale;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
 import erp.core.company.InventoryItemDetails;
 
 /** Common state and behavior shared by all ERP products. */
+@SuppressWarnings("serial")
 public abstract class Product implements Serializable {
 
      @java.io.Serial
@@ -18,7 +20,7 @@ public abstract class Product implements Serializable {
      private final int _baseDeliveryTime;
      private final Category _category;
      // MAP with (CompanyID, InventoryItemDetails)
-     private NavigableMap<Integer, InventoryItemDetails> _amountExisting;
+     private final NavigableMap<Integer, InventoryItemDetails> _amountExisting;
 
      /**
       * Creates a product with its common attributes.
@@ -89,9 +91,9 @@ public abstract class Product implements Serializable {
      public String toString() {
           double basePriceDouble = this._basePrice;
 
-          String basePrice = String.format("%.2f", basePriceDouble);
+          String basePrice = String.format(Locale.ROOT, "%.2f", basePriceDouble);
 
-          String recommendedPrice = String.format("%.2f", calculateRecommendedPrice());
+          String recommendedPrice = String.format(Locale.ROOT, "%.2f", calculateRecommendedPrice());
 
           return this._id + " - " + getType() + " - " + this._name + " - " + this._category.toString() + " - " + basePrice 
           + " - " + recommendedPrice + " - " + this._baseDeliveryTime + " - " + getTotalUnits();

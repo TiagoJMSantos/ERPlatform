@@ -1,0 +1,4 @@
++4 - Definir modalidade de transporte
++O produto 2 foi removido do cabaz.
+@ORDER:O cabaz tem agora 1 x produto 2.<<<6 - Finalizar compra
+@ORDER:6 - Finalizar compra<<<O produto 2 foi removido do cabaz.

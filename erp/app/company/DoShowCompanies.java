@@ -5,7 +5,7 @@ import java.util.List;
 import erp.core.ErpManager;
 import pt.tecnico.uilib.menus.Command;
 import pt.tecnico.uilib.menus.CommandException;
-import erp.core.company.*;
+import erp.core.company.Company;
 
 /**
  * Show all companies (ordered by id).
